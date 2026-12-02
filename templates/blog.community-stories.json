@@ -141,6 +141,7 @@
       "block_order": [
         "forms_inline_dpqfgB"
       ],
+      "disabled": true,
       "name": "Community: Upcoming Walk",
       "settings": {
         "heading": "Upcoming Walk",
