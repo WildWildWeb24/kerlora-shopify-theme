@@ -154,37 +154,14 @@
   }
   #store-reviews-{{ section.id }} .sr-card__author strong { font-weight: 600; }
 
-  /* Pause / play */
-  #store-reviews-{{ section.id }} .sr__toggle {
-    flex-shrink: 0;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: 1px solid var(--sr-border);
-    background: #fff;
-    color: var(--sr-text);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: border-color 0.15s var(--ease-ui), transform 0.12s var(--ease-ui);
-  }
-  #store-reviews-{{ section.id }} .sr__toggle:hover { border-color: var(--sr-text); }
-  #store-reviews-{{ section.id }} .sr__toggle svg { width: 16px; height: 16px; }
-  #store-reviews-{{ section.id }} .sr__toggle .sr__icon-play { display: none; }
-  #store-reviews-{{ section.id }}[data-paused-user] .sr__toggle .sr__icon-play { display: block; }
-  #store-reviews-{{ section.id }}[data-paused-user] .sr__toggle .sr__icon-pause { display: none; }
-
   @media (prefers-reduced-motion: no-preference) {
     #store-reviews-{{ section.id }} .sr-card__more:active { transform: scale(0.97); }
-    #store-reviews-{{ section.id }} .sr__toggle:active { transform: scale(0.93); }
   }
 
   /* Reduced motion: no autoplay, rows become swipeable */
   @media (prefers-reduced-motion: reduce) {
     #store-reviews-{{ section.id }} .sr__row { overflow-x: auto; scrollbar-width: none; }
     #store-reviews-{{ section.id }} .sr__row::-webkit-scrollbar { display: none; }
-    #store-reviews-{{ section.id }} .sr__toggle { display: none; }
   }
 
   /* Popup */
@@ -262,17 +239,15 @@
 <section
   id="store-reviews-{{ section.id }}"
   class="store-reviews"
-  aria-labelledby="store-reviews-heading-{{ section.id }}"
+  {% if section.settings.heading != blank %}aria-labelledby="store-reviews-heading-{{ section.id }}"{% else %}aria-label="Customer reviews"{% endif %}
   data-rows="{{ section.settings.rows }}"
   data-speed="{{ section.settings.speed }}"
 >
-  <div class="sr__head">
-    <h2 class="sr__heading" id="store-reviews-heading-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
-    <button type="button" class="sr__toggle" aria-label="{{ section.settings.pause_label | escape }}" data-label-pause="{{ section.settings.pause_label | escape }}" data-label-play="{{ section.settings.play_label | escape }}">
-      <svg class="sr__icon-pause" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="5.5" y1="3" x2="5.5" y2="13"/><line x1="10.5" y1="3" x2="10.5" y2="13"/></svg>
-      <svg class="sr__icon-play" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><polygon points="5,3 13,8 5,13"/></svg>
-    </button>
-  </div>
+  {%- if section.settings.heading != blank -%}
+    <div class="sr__head">
+      <h2 class="sr__heading" id="store-reviews-heading-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+    </div>
+  {%- endif -%}
 
   <div class="sr__rows">
     <div class="sr__row" role="list" data-row="1">
@@ -302,7 +277,7 @@
       var firstRow = root.querySelector('.sr__row');
       var original = Array.prototype.slice.call(firstRow.querySelectorAll('.sr-card'));
       var animations = [];
-      var pause = { hover: false, focus: false, hidden: false, user: false, dialog: false };
+      var pause = { hover: false, focus: false, hidden: false, dialog: false };
 
       /* ---- Split into rows ---- */
       function buildRows() {
@@ -395,19 +370,11 @@
       }
 
       function applyPause() {
-        var stop = pause.hover || pause.focus || pause.hidden || pause.user || pause.dialog;
+        var stop = pause.hover || pause.focus || pause.hidden || pause.dialog;
         animations.forEach(function (a) { stop ? a.pause() : a.play(); });
       }
 
       /* ---- Pause sources ---- */
-      var toggle = root.querySelector('.sr__toggle');
-      toggle.addEventListener('click', function () {
-        pause.user = !pause.user;
-        if (pause.user) root.setAttribute('data-paused-user', '');
-        else root.removeAttribute('data-paused-user');
-        toggle.setAttribute('aria-label', pause.user ? toggle.dataset.labelPlay : toggle.dataset.labelPause);
-        applyPause();
-      });
       var rowsWrap = root.querySelector('.sr__rows');
       rowsWrap.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { pause.hover = true; applyPause(); } });
       rowsWrap.addEventListener('pointerleave', function () { pause.hover = false; applyPause(); });
@@ -462,7 +429,7 @@
   "class": "section-store-reviews",
   "settings": [
     { "type": "header", "content": "Content" },
-    { "type": "text", "id": "heading", "label": "Heading", "default": "Don't just take our word for it" },
+    { "type": "text", "id": "heading", "label": "Heading", "info": "Leave empty to hide the heading.", "default": "Don't just take our word for it" },
     {
       "type": "paragraph",
       "content": "Reviews come straight from Judge.me (store reviews only). Pinned and featured store reviews always show first."
@@ -514,9 +481,7 @@
     { "type": "color", "id": "border_color", "label": "Card border", "default": "#E5E5E5" },
     { "type": "header", "content": "Labels" },
     { "type": "text", "id": "read_more_label", "label": "Read more", "default": "Read More" },
-    { "type": "text", "id": "close_label", "label": "Close button (screen readers)", "default": "Close review" },
-    { "type": "text", "id": "pause_label", "label": "Pause button (screen readers)", "default": "Pause reviews" },
-    { "type": "text", "id": "play_label", "label": "Play button (screen readers)", "default": "Play reviews" }
+    { "type": "text", "id": "close_label", "label": "Close button (screen readers)", "default": "Close review" }
   ],
   "presets": [{ "name": "Store reviews" }]
 }
