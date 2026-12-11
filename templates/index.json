@@ -695,6 +695,28 @@
         "mobile_photo_position": "center center"
       }
     },
+    "store_reviews_FFGNWq": {
+      "type": "store-reviews",
+      "name": "Store reviews",
+      "settings": {
+        "heading": "",
+        "fill_with_latest": true,
+        "limit": 12,
+        "min_rating": 4,
+        "min_length": 30,
+        "rows": "2",
+        "speed": 20,
+        "card_width": 360,
+        "card_width_mobile": 240,
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "bg_color": "#FFFFFF",
+        "text_color": "#151515",
+        "border_color": "#E5E5E5",
+        "read_more_label": "Read More",
+        "close_label": "Close review"
+      }
+    },
     "blog_posts_nbzkXi": {
       "type": "blog-posts",
       "custom_css": [
@@ -1003,6 +1025,7 @@
     "empty_space_YbmGDd",
     "empty_space_yPj6XA",
     "real_customer_stories_Q97E8p",
+    "store_reviews_FFGNWq",
     "blog_posts_nbzkXi",
     "press_releases_home",
     "newsletter_Vj3X3x",
