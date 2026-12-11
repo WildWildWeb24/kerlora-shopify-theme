@@ -62,10 +62,10 @@
     --sr-border: {{ section.settings.border_color }};
     --sr-bg: {{ section.settings.bg_color }};
     --sr-card-w: {{ section.settings.card_width }}px;
-    --sr-gap: 24px;
+    --sr-gap: 16px;
     --sr-lines: 3;
     --sr-lh: 1.5;
-    --sr-fs: 16px;
+    --sr-fs: 14px;
     --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
     background: var(--sr-bg);
@@ -76,7 +76,7 @@
   }
   #store-reviews-{{ section.id }} .sr__head {
     max-width: 1440px;
-    margin: 0 auto 40px;
+    margin: 0 auto 24px;
     padding: 0 32px;
     display: flex;
     align-items: flex-end;
@@ -93,7 +93,7 @@
   #store-reviews-{{ section.id }} .sr__rows {
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: 16px;
   }
   #store-reviews-{{ section.id }} .sr__row { overflow: hidden; }
   #store-reviews-{{ section.id }} .sr__track {
@@ -115,11 +115,11 @@
     background: #fff;
     border: 1px solid var(--sr-border);
     border-radius: 0;
-    padding: 28px 32px 24px;
+    padding: 20px 24px 16px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 16px;
+    gap: 10px;
     margin: 0;
   }
   #store-reviews-{{ section.id }} .sr-card__text {
@@ -231,30 +231,30 @@
   }
   .sr-dialog-{{ section.id }} .sr-dialog__close svg { width: 18px; height: 18px; }
   .sr-dialog-{{ section.id }} .sr-dialog__text {
-    margin: 0 0 24px;
-    font-size: 16px;
+    margin: 0 0 16px;
+    font-size: 15px;
     line-height: 1.6;
     white-space: pre-line;
   }
   .sr-dialog-{{ section.id }} .sr-dialog__author {
     margin: 0;
     text-align: right;
-    font-size: 16px;
+    font-size: 15px;
   }
   .sr-dialog-{{ section.id }} .sr-dialog__author strong { font-weight: 600; }
 
   @media screen and (max-width: 749px) {
     #store-reviews-{{ section.id }} {
       --sr-card-w: min({{ section.settings.card_width_mobile }}px, 82vw);
-      --sr-gap: 16px;
-      --sr-fs: 15px;
+      --sr-gap: 12px;
+      --sr-fs: 13px;
       padding-top: calc({{ section.settings.padding_top }}px * 0.6);
       padding-bottom: calc({{ section.settings.padding_bottom }}px * 0.6);
     }
-    #store-reviews-{{ section.id }} .sr__head { padding: 0 16px; margin-bottom: 24px; }
+    #store-reviews-{{ section.id }} .sr__head { padding: 0 16px; margin-bottom: 16px; }
     #store-reviews-{{ section.id }} .sr__heading { font-size: 28px; }
-    #store-reviews-{{ section.id }} .sr__rows { gap: 16px; }
-    #store-reviews-{{ section.id }} .sr-card { padding: 20px 20px 18px; gap: 12px; }
+    #store-reviews-{{ section.id }} .sr__rows { gap: 12px; }
+    #store-reviews-{{ section.id }} .sr-card { padding: 16px 16px 14px; gap: 8px; }
     .sr-dialog-{{ section.id }} { padding: 36px 22px 24px; }
   }
 </style>
@@ -499,10 +499,10 @@
       "default": "2"
     },
     { "type": "range", "id": "speed", "label": "Scroll speed", "min": 10, "max": 80, "step": 5, "unit": "px", "info": "Pixels per second", "default": 30 },
-    { "type": "range", "id": "card_width", "label": "Card width (desktop)", "min": 320, "max": 760, "step": 20, "unit": "px", "default": 560 },
+    { "type": "range", "id": "card_width", "label": "Card width (desktop)", "min": 320, "max": 760, "step": 20, "unit": "px", "default": 480 },
     { "type": "range", "id": "card_width_mobile", "label": "Card width (mobile)", "min": 240, "max": 360, "step": 10, "unit": "px", "default": 320 },
-    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 80 },
-    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 40 },
     { "type": "header", "content": "Colours" },
     { "type": "color", "id": "bg_color", "label": "Background", "default": "#FFFFFF" },
     { "type": "color", "id": "text_color", "label": "Text", "default": "#151515" },
