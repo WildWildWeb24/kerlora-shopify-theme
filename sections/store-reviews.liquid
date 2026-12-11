@@ -65,7 +65,7 @@
     --sr-gap: 16px;
     --sr-lines: 3;
     --sr-lh: 1.5;
-    --sr-fs: 14px;
+    --sr-fs: {{ section.settings.text_size }}px;
     --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
     background: var(--sr-bg);
@@ -85,7 +85,7 @@
   }
   #store-reviews-{{ section.id }} .sr__heading {
     margin: 0;
-    font-size: 36px;
+    font-size: {{ section.settings.heading_size }}px;
     font-weight: 500;
     line-height: 1.2;
     color: var(--sr-text);
@@ -232,14 +232,14 @@
   .sr-dialog-{{ section.id }} .sr-dialog__close svg { width: 18px; height: 18px; }
   .sr-dialog-{{ section.id }} .sr-dialog__text {
     margin: 0 0 16px;
-    font-size: 15px;
+    font-size: {{ section.settings.text_size | plus: 1 }}px;
     line-height: 1.6;
     white-space: pre-line;
   }
   .sr-dialog-{{ section.id }} .sr-dialog__author {
     margin: 0;
     text-align: right;
-    font-size: 15px;
+    font-size: {{ section.settings.text_size | plus: 1 }}px;
   }
   .sr-dialog-{{ section.id }} .sr-dialog__author strong { font-weight: 600; }
 
@@ -247,12 +247,12 @@
     #store-reviews-{{ section.id }} {
       --sr-card-w: min({{ section.settings.card_width_mobile }}px, 82vw);
       --sr-gap: 12px;
-      --sr-fs: 13px;
+      --sr-fs: {{ section.settings.text_size_mobile }}px;
       padding-top: calc({{ section.settings.padding_top }}px * 0.6);
       padding-bottom: calc({{ section.settings.padding_bottom }}px * 0.6);
     }
     #store-reviews-{{ section.id }} .sr__head { padding: 0 16px; margin-bottom: 16px; }
-    #store-reviews-{{ section.id }} .sr__heading { font-size: 28px; }
+    #store-reviews-{{ section.id }} .sr__heading { font-size: {{ section.settings.heading_size_mobile }}px; }
     #store-reviews-{{ section.id }} .sr__rows { gap: 12px; }
     #store-reviews-{{ section.id }} .sr-card { padding: 16px 16px 14px; gap: 8px; }
     .sr-dialog-{{ section.id }} { padding: 36px 22px 24px; }
@@ -503,6 +503,11 @@
     { "type": "range", "id": "card_width_mobile", "label": "Card width (mobile)", "min": 240, "max": 360, "step": 10, "unit": "px", "default": 320 },
     { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 40 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 40 },
+    { "type": "header", "content": "Font sizes" },
+    { "type": "range", "id": "heading_size", "label": "Heading size (desktop)", "min": 20, "max": 56, "step": 1, "unit": "px", "default": 36 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size (mobile)", "min": 18, "max": 40, "step": 1, "unit": "px", "default": 28 },
+    { "type": "range", "id": "text_size", "label": "Review text size (desktop)", "min": 11, "max": 22, "step": 1, "unit": "px", "info": "Name and popup text scale with this.", "default": 14 },
+    { "type": "range", "id": "text_size_mobile", "label": "Review text size (mobile)", "min": 11, "max": 20, "step": 1, "unit": "px", "default": 13 },
     { "type": "header", "content": "Colours" },
     { "type": "color", "id": "bg_color", "label": "Background", "default": "#FFFFFF" },
     { "type": "color", "id": "text_color", "label": "Text", "default": "#151515" },
