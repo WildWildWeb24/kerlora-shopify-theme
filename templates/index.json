@@ -512,6 +512,7 @@
       "blocks": {
         "story_card_r7jjtK": {
           "type": "story_card",
+          "disabled": true,
           "settings": {
             "customer_image": "shopify://shop_images/jazmine.webp",
             "star_rating": 5,
@@ -524,6 +525,7 @@
         },
         "story_card_EpMnjr": {
           "type": "story_card",
+          "disabled": true,
           "settings": {
             "customer_image": "shopify://shop_images/sharon.webp",
             "star_rating": 5,
@@ -536,6 +538,7 @@
         },
         "story_card_Cwcmre": {
           "type": "story_card",
+          "disabled": true,
           "settings": {
             "customer_image": "shopify://shop_images/vickie.webp",
             "star_rating": 5,
@@ -548,6 +551,7 @@
         },
         "story_card_aYkTUp": {
           "type": "story_card",
+          "disabled": true,
           "settings": {
             "customer_image": "shopify://shop_images/WhatsApp_Image_2026-10-06_at_01.12.43.jpg",
             "star_rating": 5,
@@ -560,6 +564,7 @@
         },
         "story_card_JT98iJ": {
           "type": "story_card",
+          "disabled": true,
           "settings": {
             "customer_image": "shopify://shop_images/WhatsApp_Image_2026-10-05_at_17.48.41.jpg",
             "star_rating": 5,
@@ -572,6 +577,7 @@
         },
         "story_card_6i4eHf": {
           "type": "story_card",
+          "disabled": true,
           "settings": {
             "customer_image": "shopify://shop_images/WhatsApp_Image_2026-10-05_at_16.51.21.jpg",
             "star_rating": 5,
@@ -584,6 +590,7 @@
         },
         "story_card_rwLHkz": {
           "type": "story_card",
+          "disabled": true,
           "settings": {
             "customer_image": "shopify://shop_images/Gemma.webp",
             "star_rating": 5,
@@ -596,6 +603,7 @@
         },
         "story_card_8fiye4": {
           "type": "story_card",
+          "disabled": true,
           "settings": {
             "customer_image": "shopify://shop_images/Clara.webp",
             "star_rating": 5,
@@ -608,6 +616,7 @@
         },
         "story_card_cqPJL6": {
           "type": "story_card",
+          "disabled": true,
           "settings": {
             "customer_image": "shopify://shop_images/emma_dighton.webp",
             "star_rating": 5,
@@ -620,6 +629,7 @@
         },
         "story_card_HgPBpV": {
           "type": "story_card",
+          "disabled": true,
           "settings": {
             "customer_image": "shopify://shop_images/customer_1_f93ec0af-464b-4c87-8695-1a655c0ea168.webp",
             "star_rating": 5,
@@ -632,6 +642,7 @@
         },
         "story_card_debbie": {
           "type": "story_card",
+          "disabled": true,
           "settings": {
             "customer_image": "shopify://shop_images/customer_4.webp",
             "star_rating": 5,
@@ -644,6 +655,7 @@
         },
         "story_card_naz": {
           "type": "story_card",
+          "disabled": true,
           "settings": {
             "customer_image": "shopify://shop_images/customer_2_ddbe63ce-c419-4d59-8e6c-4db8b852db44.webp",
             "star_rating": 5,
@@ -656,6 +668,7 @@
         },
         "story_card_lorraine": {
           "type": "story_card",
+          "disabled": true,
           "settings": {
             "customer_image": "shopify://shop_images/customer_3_6c9c5c2c-0e7b-40cf-8ef9-e43beef98aaa.webp",
             "star_rating": 5,
@@ -692,7 +705,11 @@
         "heading": "Loved by the Kerlora Community",
         "padding_top": 20,
         "padding_bottom": 20,
-        "mobile_photo_position": "center center"
+        "mobile_photo_position": "center center",
+        "source": "judgeme",
+        "jm_limit": 12,
+        "jm_min_rating": 4,
+        "jm_show_product": true
       }
     },
     "store_reviews_FFGNWq": {
@@ -710,9 +727,13 @@
         "card_width_mobile": 240,
         "padding_top": 0,
         "padding_bottom": 0,
-        "bg_color": "#FFFFFF",
+        "heading_size": 36,
+        "heading_size_mobile": 28,
+        "text_size": 14,
+        "text_size_mobile": 13,
+        "bg_color": "#ffffff",
         "text_color": "#151515",
-        "border_color": "#E5E5E5",
+        "border_color": "#e5e5e5",
         "read_more_label": "Read More",
         "close_label": "Close review"
       }
