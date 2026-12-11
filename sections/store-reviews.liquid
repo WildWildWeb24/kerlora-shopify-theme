@@ -1,0 +1,518 @@
+{%- comment -%}
+  Store reviews (Judge.me)
+  Reads store reviews from Judge.me's synced shop metafield (judgeme.reviews_grid).
+  Pinned / featured store reviews show first. With "Fill with latest" on, recent store
+  reviews top up the list until the limit is reached.
+{%- endcomment -%}
+
+{%- liquid
+  assign grid = shop.metafields.judgeme.reviews_grid.value
+  assign limit = section.settings.limit
+  assign min_rating = section.settings.min_rating
+  assign seen = '|'
+  assign count = 0
+-%}
+
+{%- capture cards -%}
+  {%- comment -%} Pass 1: pinned store reviews + featured store reviews {%- endcomment -%}
+  {%- for r in grid.store_reviews.reviews -%}
+    {%- if count >= limit -%}{%- break -%}{%- endif -%}
+    {%- if r.pinned == true and r.rating >= min_rating and r.body != blank -%}
+      {%- assign key = r.body | strip | downcase | md5 -%}
+      {%- unless seen contains r.uuid or seen contains key -%}
+        {%- assign seen = seen | append: r.uuid | append: '|' | append: key | append: '|' -%}
+        {%- assign count = count | plus: 1 -%}
+        {%- render 'store-review-card', review: r -%}
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- for r in grid.featured_reviews.reviews -%}
+    {%- if count >= limit -%}{%- break -%}{%- endif -%}
+    {%- if r.is_shop_review == true and r.rating >= min_rating and r.body != blank -%}
+      {%- assign key = r.body | strip | downcase | md5 -%}
+      {%- unless seen contains r.uuid or seen contains key -%}
+        {%- assign seen = seen | append: r.uuid | append: '|' | append: key | append: '|' -%}
+        {%- assign count = count | plus: 1 -%}
+        {%- render 'store-review-card', review: r -%}
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+
+  {%- comment -%} Pass 2: top up with latest store reviews {%- endcomment -%}
+  {%- if section.settings.fill_with_latest -%}
+    {%- for r in grid.store_reviews.reviews -%}
+      {%- if count >= limit -%}{%- break -%}{%- endif -%}
+      {%- assign body_len = r.body | strip | size -%}
+      {%- if r.body != blank and r.rating >= min_rating and body_len >= section.settings.min_length -%}
+        {%- assign key = r.body | strip | downcase | md5 -%}
+        {%- unless seen contains r.uuid or seen contains key -%}
+          {%- assign seen = seen | append: r.uuid | append: '|' | append: key | append: '|' -%}
+          {%- assign count = count | plus: 1 -%}
+          {%- render 'store-review-card', review: r -%}
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- if count > 0 -%}
+<style>
+  #store-reviews-{{ section.id }} {
+    --sr-text: {{ section.settings.text_color }};
+    --sr-border: {{ section.settings.border_color }};
+    --sr-bg: {{ section.settings.bg_color }};
+    --sr-card-w: {{ section.settings.card_width }}px;
+    --sr-gap: 24px;
+    --sr-lines: 3;
+    --sr-lh: 1.5;
+    --sr-fs: 16px;
+    --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    background: var(--sr-bg);
+    color: var(--sr-text);
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+    overflow: hidden;
+  }
+  #store-reviews-{{ section.id }} .sr__head {
+    max-width: 1440px;
+    margin: 0 auto 40px;
+    padding: 0 32px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  #store-reviews-{{ section.id }} .sr__heading {
+    margin: 0;
+    font-size: 36px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--sr-text);
+  }
+  #store-reviews-{{ section.id }} .sr__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  #store-reviews-{{ section.id }} .sr__row { overflow: hidden; }
+  #store-reviews-{{ section.id }} .sr__track {
+    display: flex;
+    gap: var(--sr-gap);
+    width: max-content;
+    padding: 0 var(--sr-gap);
+    will-change: transform;
+  }
+  #store-reviews-{{ section.id }} .sr__group {
+    display: flex;
+    gap: var(--sr-gap);
+    flex-shrink: 0;
+  }
+  #store-reviews-{{ section.id }} .sr-card {
+    flex: 0 0 var(--sr-card-w);
+    width: var(--sr-card-w);
+    box-sizing: border-box;
+    background: #fff;
+    border: 1px solid var(--sr-border);
+    border-radius: 0;
+    padding: 28px 32px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0;
+  }
+  #store-reviews-{{ section.id }} .sr-card__text {
+    margin: 0;
+    font-size: var(--sr-fs);
+    line-height: var(--sr-lh);
+    height: calc(var(--sr-fs) * var(--sr-lh) * var(--sr-lines));
+    overflow: hidden;
+    color: var(--sr-text);
+  }
+  #store-reviews-{{ section.id }} .sr-card__full { display: none; }
+  #store-reviews-{{ section.id }} blockquote.sr-card__text { padding: 0; border: 0; font-style: normal; quotes: none; background: none; }
+  #store-reviews-{{ section.id }} blockquote.sr-card__text::before, #store-reviews-{{ section.id }} blockquote.sr-card__text::after { content: none; display: none; }
+  #store-reviews-{{ section.id }} .sr-card__more {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition: opacity 0.15s var(--ease-ui), transform 0.12s var(--ease-ui);
+    display: inline-block;
+  }
+  #store-reviews-{{ section.id }} .sr-card__more:hover { opacity: 0.65; }
+  #store-reviews-{{ section.id }} .sr-card__author {
+    margin: 0;
+    text-align: right;
+    font-size: var(--sr-fs);
+    font-style: normal;
+  }
+  #store-reviews-{{ section.id }} .sr-card__author strong { font-weight: 600; }
+
+  /* Pause / play */
+  #store-reviews-{{ section.id }} .sr__toggle {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--sr-border);
+    background: #fff;
+    color: var(--sr-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.15s var(--ease-ui), transform 0.12s var(--ease-ui);
+  }
+  #store-reviews-{{ section.id }} .sr__toggle:hover { border-color: var(--sr-text); }
+  #store-reviews-{{ section.id }} .sr__toggle svg { width: 16px; height: 16px; }
+  #store-reviews-{{ section.id }} .sr__toggle .sr__icon-play { display: none; }
+  #store-reviews-{{ section.id }}[data-paused-user] .sr__toggle .sr__icon-play { display: block; }
+  #store-reviews-{{ section.id }}[data-paused-user] .sr__toggle .sr__icon-pause { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    #store-reviews-{{ section.id }} .sr-card__more:active { transform: scale(0.97); }
+    #store-reviews-{{ section.id }} .sr__toggle:active { transform: scale(0.93); }
+  }
+
+  /* Reduced motion: no autoplay, rows become swipeable */
+  @media (prefers-reduced-motion: reduce) {
+    #store-reviews-{{ section.id }} .sr__row { overflow-x: auto; scrollbar-width: none; }
+    #store-reviews-{{ section.id }} .sr__row::-webkit-scrollbar { display: none; }
+    #store-reviews-{{ section.id }} .sr__toggle { display: none; }
+  }
+
+  /* Popup */
+  .sr-dialog-{{ section.id }} {
+    width: min(620px, calc(100vw - 32px));
+    max-height: 85vh;
+    padding: 40px 36px 32px;
+    border: 1px solid {{ section.settings.border_color }};
+    border-radius: 0;
+    background: #fff;
+    color: {{ section.settings.text_color }};
+    box-sizing: border-box;
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+    transition: opacity 0.2s cubic-bezier(0.32, 0.72, 0, 1), transform 0.2s cubic-bezier(0.32, 0.72, 0, 1), display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+  }
+  .sr-dialog-{{ section.id }}[open] {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.3s cubic-bezier(0.32, 0.72, 0, 1), transform 0.3s cubic-bezier(0.32, 0.72, 0, 1), display 0.3s allow-discrete, overlay 0.3s allow-discrete;
+  }
+  @starting-style {
+    .sr-dialog-{{ section.id }}[open] { opacity: 0; transform: translateY(16px) scale(0.96); }
+  }
+  .sr-dialog-{{ section.id }}::backdrop {
+    background: rgba(21, 21, 21, 0.55);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sr-dialog-{{ section.id }}, .sr-dialog-{{ section.id }}[open] { transition: none; transform: none; }
+  }
+  .sr-dialog-{{ section.id }} .sr-dialog__close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sr-dialog-{{ section.id }} .sr-dialog__close svg { width: 18px; height: 18px; }
+  .sr-dialog-{{ section.id }} .sr-dialog__text {
+    margin: 0 0 24px;
+    font-size: 16px;
+    line-height: 1.6;
+    white-space: pre-line;
+  }
+  .sr-dialog-{{ section.id }} .sr-dialog__author {
+    margin: 0;
+    text-align: right;
+    font-size: 16px;
+  }
+  .sr-dialog-{{ section.id }} .sr-dialog__author strong { font-weight: 600; }
+
+  @media screen and (max-width: 749px) {
+    #store-reviews-{{ section.id }} {
+      --sr-card-w: min({{ section.settings.card_width_mobile }}px, 82vw);
+      --sr-gap: 16px;
+      --sr-fs: 15px;
+      padding-top: calc({{ section.settings.padding_top }}px * 0.6);
+      padding-bottom: calc({{ section.settings.padding_bottom }}px * 0.6);
+    }
+    #store-reviews-{{ section.id }} .sr__head { padding: 0 16px; margin-bottom: 24px; }
+    #store-reviews-{{ section.id }} .sr__heading { font-size: 28px; }
+    #store-reviews-{{ section.id }} .sr__rows { gap: 16px; }
+    #store-reviews-{{ section.id }} .sr-card { padding: 20px 20px 18px; gap: 12px; }
+    .sr-dialog-{{ section.id }} { padding: 36px 22px 24px; }
+  }
+</style>
+
+<section
+  id="store-reviews-{{ section.id }}"
+  class="store-reviews"
+  aria-labelledby="store-reviews-heading-{{ section.id }}"
+  data-rows="{{ section.settings.rows }}"
+  data-speed="{{ section.settings.speed }}"
+>
+  <div class="sr__head">
+    <h2 class="sr__heading" id="store-reviews-heading-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+    <button type="button" class="sr__toggle" aria-label="{{ section.settings.pause_label | escape }}" data-label-pause="{{ section.settings.pause_label | escape }}" data-label-play="{{ section.settings.play_label | escape }}">
+      <svg class="sr__icon-pause" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="5.5" y1="3" x2="5.5" y2="13"/><line x1="10.5" y1="3" x2="10.5" y2="13"/></svg>
+      <svg class="sr__icon-play" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><polygon points="5,3 13,8 5,13"/></svg>
+    </button>
+  </div>
+
+  <div class="sr__rows">
+    <div class="sr__row" role="list" data-row="1">
+      <div class="sr__track"><div class="sr__group">{{ cards }}</div></div>
+    </div>
+  </div>
+
+  <dialog class="sr-dialog-{{ section.id }}" aria-labelledby="sr-dialog-author-{{ section.id }}">
+    <button type="button" class="sr-dialog__close" aria-label="{{ section.settings.close_label | escape }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <p class="sr-dialog__text"></p>
+    <p class="sr-dialog__author" id="sr-dialog-author-{{ section.id }}">~ <strong></strong></p>
+  </dialog>
+
+  <script>
+    (function () {
+      var root = document.getElementById('store-reviews-{{ section.id }}');
+      if (!root || root.dataset.ready) return;
+      root.dataset.ready = '1';
+
+      var moreLabel = {{ section.settings.read_more_label | json }};
+      var dialog = root.querySelector('dialog');
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var rowsWanted = parseInt(root.dataset.rows, 10) || 1;
+      var speed = parseFloat(root.dataset.speed) || 30; /* px per second */
+      var firstRow = root.querySelector('.sr__row');
+      var original = Array.prototype.slice.call(firstRow.querySelectorAll('.sr-card'));
+      var animations = [];
+      var pause = { hover: false, focus: false, hidden: false, user: false, dialog: false };
+
+      /* ---- Split into rows ---- */
+      function buildRows() {
+        var rowsEl = root.querySelector('.sr__rows');
+        rowsEl.innerHTML = '';
+        var n = Math.min(rowsWanted, original.length >= 4 ? rowsWanted : 1);
+        for (var i = 0; i < n; i++) {
+          var row = document.createElement('div');
+          row.className = 'sr__row';
+          row.setAttribute('role', 'list');
+          row.dataset.row = String(i + 1);
+          var track = document.createElement('div');
+          track.className = 'sr__track';
+          var group = document.createElement('div');
+          group.className = 'sr__group';
+          original.forEach(function (card, idx) {
+            if (idx % n === i) group.appendChild(card.cloneNode(true));
+          });
+          track.appendChild(group);
+          row.appendChild(track);
+          rowsEl.appendChild(row);
+        }
+      }
+
+      /* ---- Fit text to 3 lines with an inline "… Read more" ---- */
+      function fitCard(card) {
+        var p = card.querySelector('.sr-card__text');
+        var full = card.querySelector('.sr-card__full').textContent.trim();
+        p.textContent = full;
+        if (p.scrollHeight <= p.clientHeight + 1) return;
+        var words = full.split(/\s+/);
+        var lo = 0, hi = words.length, best = 0;
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sr-card__more';
+        btn.textContent = moreLabel;
+        while (lo <= hi) {
+          var mid = (lo + hi) >> 1;
+          p.textContent = words.slice(0, mid).join(' ').replace(/[\s,.;:!-]+$/, '') + '… ';
+          p.appendChild(btn);
+          if (p.scrollHeight <= p.clientHeight + 1) { best = mid; lo = mid + 1; } else { hi = mid - 1; }
+        }
+        p.textContent = words.slice(0, best).join(' ').replace(/[\s,.;:!-]+$/, '') + '… ';
+        p.appendChild(btn);
+      }
+
+      /* ---- Seamless loop: fill groups wider than the viewport, then duplicate ---- */
+      function setupLoops() {
+        animations.forEach(function (a) { a.cancel(); });
+        animations = [];
+        root.querySelectorAll('.sr__row').forEach(function (row, i) {
+          var track = row.querySelector('.sr__track');
+          var groups = track.querySelectorAll('.sr__group');
+          for (var g = 1; g < groups.length; g++) groups[g].remove();
+          var group = groups[0];
+          group.querySelectorAll('[data-clone]').forEach(function (c) { c.remove(); });
+          group.querySelectorAll('.sr-card').forEach(fitCard);
+
+          if (reduce.matches) return;
+
+          var base = Array.prototype.slice.call(group.children);
+          var guard = 0;
+          while (group.scrollWidth < row.clientWidth && guard < 20) {
+            base.forEach(function (c) {
+              var copy = c.cloneNode(true);
+              copy.setAttribute('data-clone', '');
+              group.appendChild(copy);
+            });
+            guard++;
+          }
+          var dup = group.cloneNode(true);
+          dup.setAttribute('aria-hidden', 'true');
+          dup.setAttribute('inert', '');
+          track.appendChild(dup);
+          group.querySelectorAll('[data-clone]').forEach(function (c) {
+            c.setAttribute('aria-hidden', 'true');
+            c.setAttribute('inert', '');
+          });
+
+          var gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+          var distance = group.getBoundingClientRect().width + gap;
+          var dir = i % 2 === 0 ? -1 : 1;
+          var frames = dir < 0
+            ? [{ transform: 'translateX(0)' }, { transform: 'translateX(' + (-distance) + 'px)' }]
+            : [{ transform: 'translateX(' + (-distance) + 'px)' }, { transform: 'translateX(0)' }];
+          var anim = track.animate(frames, { duration: (distance / speed) * 1000, iterations: Infinity, easing: 'linear' });
+          animations.push(anim);
+        });
+        applyPause();
+      }
+
+      function applyPause() {
+        var stop = pause.hover || pause.focus || pause.hidden || pause.user || pause.dialog;
+        animations.forEach(function (a) { stop ? a.pause() : a.play(); });
+      }
+
+      /* ---- Pause sources ---- */
+      var toggle = root.querySelector('.sr__toggle');
+      toggle.addEventListener('click', function () {
+        pause.user = !pause.user;
+        if (pause.user) root.setAttribute('data-paused-user', '');
+        else root.removeAttribute('data-paused-user');
+        toggle.setAttribute('aria-label', pause.user ? toggle.dataset.labelPlay : toggle.dataset.labelPause);
+        applyPause();
+      });
+      var rowsWrap = root.querySelector('.sr__rows');
+      rowsWrap.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { pause.hover = true; applyPause(); } });
+      rowsWrap.addEventListener('pointerleave', function () { pause.hover = false; applyPause(); });
+      rowsWrap.addEventListener('focusin', function () { pause.focus = true; applyPause(); });
+      rowsWrap.addEventListener('focusout', function (e) { if (!rowsWrap.contains(e.relatedTarget)) { pause.focus = false; applyPause(); } });
+      document.addEventListener('visibilitychange', function () { pause.hidden = document.hidden; applyPause(); });
+
+      /* ---- Popup ---- */
+      var opener = null;
+      root.addEventListener('click', function (e) {
+        var btn = e.target.closest('.sr-card__more');
+        if (!btn) return;
+        var card = btn.closest('.sr-card');
+        opener = btn;
+        dialog.querySelector('.sr-dialog__text').textContent = card.querySelector('.sr-card__full').textContent.trim();
+        dialog.querySelector('.sr-dialog__author strong').textContent = card.querySelector('.sr-card__author strong').textContent;
+        pause.dialog = true; applyPause();
+        dialog.showModal();
+      });
+      dialog.querySelector('.sr-dialog__close').addEventListener('click', function () { dialog.close(); });
+      dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
+      dialog.addEventListener('close', function () {
+        pause.dialog = false; applyPause();
+        if (opener && document.contains(opener)) opener.focus();
+      });
+
+      /* ---- Init ---- */
+      buildRows();
+      function init() { setupLoops(); }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(init); else init();
+      var lastW = window.innerWidth, t;
+      window.addEventListener('resize', function () {
+        if (window.innerWidth === lastW) return;
+        lastW = window.innerWidth;
+        clearTimeout(t);
+        t = setTimeout(init, 200);
+      });
+      reduce.addEventListener && reduce.addEventListener('change', init);
+    })();
+  </script>
+</section>
+{%- elsif request.design_mode -%}
+  <div style="padding: 48px 32px; text-align: center; border: 1px dashed #E5E5E5;">
+    Store reviews: no Judge.me store reviews match the current settings yet.
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Store reviews",
+  "tag": "div",
+  "class": "section-store-reviews",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Don't just take our word for it" },
+    {
+      "type": "paragraph",
+      "content": "Reviews come straight from Judge.me (store reviews only). Pinned and featured store reviews always show first."
+    },
+    {
+      "type": "checkbox",
+      "id": "fill_with_latest",
+      "label": "Fill with latest store reviews",
+      "info": "Tops up the list with your newest store reviews when you have fewer pinned/featured ones than the limit. Turn off to show pinned/featured only.",
+      "default": true
+    },
+    { "type": "range", "id": "limit", "label": "Maximum reviews", "min": 3, "max": 25, "step": 1, "default": 12 },
+    { "type": "range", "id": "min_rating", "label": "Minimum star rating", "min": 1, "max": 5, "step": 1, "default": 4 },
+    {
+      "type": "range",
+      "id": "min_length",
+      "label": "Minimum review length (latest reviews only)",
+      "info": "Skips very short reviews like \"Amazing x\" when topping up.",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "chr",
+      "default": 30
+    },
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "select",
+      "id": "rows",
+      "label": "Rows",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "2"
+    },
+    { "type": "range", "id": "speed", "label": "Scroll speed", "min": 10, "max": 80, "step": 5, "unit": "px", "info": "Pixels per second", "default": 30 },
+    { "type": "range", "id": "card_width", "label": "Card width (desktop)", "min": 320, "max": 760, "step": 20, "unit": "px", "default": 560 },
+    { "type": "range", "id": "card_width_mobile", "label": "Card width (mobile)", "min": 240, "max": 360, "step": 10, "unit": "px", "default": 320 },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 80 },
+    { "type": "header", "content": "Colours" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#151515" },
+    { "type": "color", "id": "border_color", "label": "Card border", "default": "#E5E5E5" },
+    { "type": "header", "content": "Labels" },
+    { "type": "text", "id": "read_more_label", "label": "Read more", "default": "Read More" },
+    { "type": "text", "id": "close_label", "label": "Close button (screen readers)", "default": "Close review" },
+    { "type": "text", "id": "pause_label", "label": "Pause button (screen readers)", "default": "Pause reviews" },
+    { "type": "text", "id": "play_label", "label": "Play button (screen readers)", "default": "Play reviews" }
+  ],
+  "presets": [{ "name": "Store reviews" }]
+}
+{% endschema %}

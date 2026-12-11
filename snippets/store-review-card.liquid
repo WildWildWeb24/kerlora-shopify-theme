@@ -1,0 +1,10 @@
+{%- doc -%}
+  One Judge.me store review card for the Store reviews section.
+  @param {object} review - A Judge.me review object from shop.metafields.judgeme.reviews_grid
+{%- enddoc -%}
+{%- assign body = review.body | strip -%}
+<figure class="sr-card" role="listitem">
+  <blockquote class="sr-card__text" style="margin:0">{{ body | escape }}</blockquote>
+  <span class="sr-card__full" hidden>{{ body | escape }}</span>
+  <figcaption class="sr-card__author">~ <strong>{{ review.reviewer_name | escape }}</strong></figcaption>
+</figure>
