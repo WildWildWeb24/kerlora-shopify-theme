@@ -575,6 +575,46 @@
   }
 </style>
 
+{%- liquid
+  assign use_jm = false
+  assign jm_count = 0
+  if section.settings.source == 'judgeme'
+    assign jm_grid = shop.metafields.judgeme.reviews_grid.value
+    assign jm_seen = '|'
+  endif
+-%}
+{%- if section.settings.source == 'judgeme' -%}
+  {%- capture jm_cards -%}
+    {%- for r in jm_grid.product_reviews.media_only.reviews -%}
+      {%- if jm_count >= section.settings.jm_limit -%}{%- break -%}{%- endif -%}
+      {%- if r.pictures_urls.size > 0 and r.rating >= section.settings.jm_min_rating and r.body != blank -%}
+        {%- unless jm_seen contains r.uuid -%}
+          {%- assign jm_seen = jm_seen | append: r.uuid | append: '|' -%}
+          {%- assign jm_count = jm_count | plus: 1 -%}
+          {%- assign jm_uid = 'jm-' | append: section.id | append: '-' | append: jm_count -%}
+          {%- render 'rcs-judgeme-story', review: r, uid: jm_uid, mode: 'card', show_product: section.settings.jm_show_product -%}
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- capture jm_modals -%}
+    {%- assign jm_seen = '|' -%}
+    {%- assign jm_n = 0 -%}
+    {%- for r in jm_grid.product_reviews.media_only.reviews -%}
+      {%- if jm_n >= section.settings.jm_limit -%}{%- break -%}{%- endif -%}
+      {%- if r.pictures_urls.size > 0 and r.rating >= section.settings.jm_min_rating and r.body != blank -%}
+        {%- unless jm_seen contains r.uuid -%}
+          {%- assign jm_seen = jm_seen | append: r.uuid | append: '|' -%}
+          {%- assign jm_n = jm_n | plus: 1 -%}
+          {%- assign jm_uid = 'jm-' | append: section.id | append: '-' | append: jm_n -%}
+          {%- render 'rcs-judgeme-story', review: r, uid: jm_uid, mode: 'modal', show_product: section.settings.jm_show_product -%}
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if jm_count > 0 -%}{%- assign use_jm = true -%}{%- endif -%}
+{%- endif -%}
+
 <div class="m-real-customer-stories m-real-customer-stories--{{ section.id }}" data-section-id="{{ section.id }}" data-section-type="real-customer-stories">
   <div class="container">
     
@@ -593,6 +633,9 @@
     <!-- Carousel Slider -->
     <div class="m-rcs__slider" id="rcs-slider-{{ section.id }}">
       <div class="m-rcs__track" id="rcs-track-{{ section.id }}">
+        {%- if use_jm -%}
+          {{ jm_cards }}
+        {%- else -%}
         {%- for block in section.blocks -%}
           {%- if block.type == 'story_card' -%}
             <div class="m-rcs__card" {{ block.shopify_attributes }}>
@@ -675,6 +718,7 @@
             </div>
           {%- endif -%}
         {%- endfor -%}
+        {%- endif -%}
       </div>
     </div>
 
@@ -694,6 +738,9 @@
   </div>
 
   <!-- Pop-up Modals Container (Rendered outside slider track & container to cover 100% full screen) -->
+  {%- if use_jm -%}
+    {{ jm_modals }}
+  {%- else -%}
   {%- for block in section.blocks -%}
     {%- if block.type == 'story_card' -%}
       {%- assign quote_text = block.settings.quote -%}
@@ -764,6 +811,7 @@
       {%- endif -%}
     {%- endif -%}
   {%- endfor -%}
+  {%- endif -%}
 </div>
 
 <script>
@@ -1061,8 +1109,46 @@
         { "value": "bottom right", "label": "Bottom Right" }
       ],
       "default": "center center"
+    },
+    {
+      "type": "header",
+      "content": "Judge.me reviews"
+    },
+    {
+      "type": "select",
+      "id": "source",
+      "label": "Review source",
+      "options": [
+        { "value": "judgeme", "label": "Judge.me product reviews with photos" },
+        { "value": "manual", "label": "Manual story cards (blocks)" }
+      ],
+      "default": "judgeme",
+      "info": "Judge.me shows product reviews that have photos; the first photo fills the frame. If none match, the manual cards show instead."
+    },
+    {
+      "type": "range",
+      "id": "jm_limit",
+      "label": "Maximum reviews",
+      "min": 3,
+      "max": 25,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "jm_min_rating",
+      "label": "Minimum star rating",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "jm_show_product",
+      "label": "Show reviewed product",
+      "default": true
     }
-
   ],
   "blocks": [
     {

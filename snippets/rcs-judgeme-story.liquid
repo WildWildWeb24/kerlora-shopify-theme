@@ -1,0 +1,88 @@
+{%- doc -%}
+  One Real Customer Stories card (or its popup) built from a Judge.me product review with photos.
+  @param {object} review - Judge.me review object from shop.metafields.judgeme.reviews_grid
+  @param {string} uid - Unique id for linking the card to its popup
+  @param {string} mode - 'card' or 'modal'
+  @param {boolean} show_product - Show the product pill
+{%- enddoc -%}
+{%- liquid
+  assign quote_text = review.body | strip
+  assign photo = review.pictures_urls.first.original
+  assign rating = review.rating | default: 5
+  assign product_path = review.product_url_with_utm | split: '?' | first | split: '/products/' | last
+  if review.product_url_with_utm contains '/products/'
+    assign product_href = '/products/' | append: product_path
+  else
+    assign product_href = ''
+  endif
+  assign product_thumb = review.product_pictures_url | default: review.product_variant_image_url
+-%}
+{%- capture stars -%}
+  {%- for i in (1..rating) -%}
+    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- capture product_pill -%}
+  {%- if show_product and review.product_title != blank -%}
+    {%- if product_href != blank -%}<a href="{{ product_href }}" class="m-rcs__product-pill">{%- else -%}<div class="m-rcs__product-pill">{%- endif -%}
+      {%- if product_thumb != blank -%}
+        <img src="{{ product_thumb }}{% if product_thumb contains '?' %}&{% else %}?{% endif %}width=100" alt="{{ review.product_title | escape }}" class="m-rcs__product-thumb" width="36" height="36" loading="lazy">
+      {%- endif -%}
+      <div class="m-rcs__product-info">
+        <span class="m-rcs__product-title">{{ review.product_title | escape }}</span>
+      </div>
+    {%- if product_href != blank -%}</a>{%- else -%}</div>{%- endif -%}
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- if mode == 'card' -%}
+  <div class="m-rcs__card">
+    <div class="m-rcs__card-photo-wrapper">
+      <img src="{{ photo }}" alt="Customer photo from {{ review.reviewer_name | escape }}" loading="lazy" class="m-rcs__card-photo">
+    </div>
+    <div class="m-rcs__card-content">
+      <div class="m-rcs__card-top">
+        <div class="m-rcs__card-stars" aria-label="{{ rating }} out of 5 stars" role="img">{{ stars }}</div>
+        {%- assign quote_length = quote_text | size -%}
+        <p class="m-rcs__card-quote">
+          “{% if quote_length > 40 %}{{ quote_text | slice: 0, 40 | escape }}...{% else %}{{ quote_text | escape }}{% endif %}”
+          <button type="button" class="m-rcs__read-more-link" data-open-rcs-modal="rcs-modal-{{ uid }}">Read More</button>
+        </p>
+        <span class="m-rcs__card-line"></span>
+        <div>
+          <h4 class="m-rcs__card-author">{{ review.reviewer_name | escape }}</h4>
+          {%- if review.location != blank -%}
+            <p class="m-rcs__card-location">{{ review.location | escape }}</p>
+          {%- endif -%}
+        </div>
+      </div>
+      {{ product_pill }}
+    </div>
+  </div>
+{%- else -%}
+  <div class="m-rcs__modal" id="rcs-modal-{{ uid }}" aria-hidden="true">
+    <div class="m-rcs__modal-overlay" data-close-rcs-modal></div>
+    <div class="m-rcs__modal-dialog" role="dialog" aria-modal="true" aria-label="Review from {{ review.reviewer_name | escape }}">
+      <button type="button" class="m-rcs__modal-close" data-close-rcs-modal aria-label="Close review popup">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      <div class="m-rcs__modal-body">
+        <div class="m-rcs__modal-photo-wrapper">
+          <img src="{{ photo }}" alt="Customer photo from {{ review.reviewer_name | escape }}" class="m-rcs__modal-photo" loading="lazy">
+        </div>
+        <div class="m-rcs__modal-content">
+          <div class="m-rcs__card-stars" aria-label="{{ rating }} out of 5 stars" role="img">{{ stars }}</div>
+          <p class="m-rcs__modal-quote">“{{ quote_text | escape }}”</p>
+          <span class="m-rcs__card-line"></span>
+          <div>
+            <h4 class="m-rcs__card-author">{{ review.reviewer_name | escape }}</h4>
+            {%- if review.location != blank -%}
+              <p class="m-rcs__card-location">{{ review.location | escape }}</p>
+            {%- endif -%}
+          </div>
+          {{ product_pill }}
+        </div>
+      </div>
+    </div>
+  </div>
+{%- endif -%}
