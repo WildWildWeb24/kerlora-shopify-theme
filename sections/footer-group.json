@@ -11,13 +11,6 @@
   "type": "footer",
   "name": "Footer",
   "sections": {
-    "kerlora_break_bubble": {
-      "type": "kerlora-break-bubble",
-      "settings": {
-        "enabled": false,
-        "preview_in_editor": true
-      }
-    },
     "benefits_bar_yqHqUW": {
       "type": "benefits-bar",
       "blocks": {
@@ -414,6 +407,23 @@
         "decline_heading": "Come back when you're older",
         "decline_content": "<p>Sorry, the content of this store can't be seen by a younger audience. Come back when you're older.</p>",
         "return_button": "Oops, I entered incorrectly"
+      }
+    },
+    "kerlora_break_bubble": {
+      "type": "kerlora-break-bubble",
+      "disabled": true,
+      "settings": {
+        "enabled": false,
+        "preview_in_editor": true,
+        "show_from": "2026-12-20",
+        "show_until": "2027-01-13",
+        "image": "shopify://shop_images/favicon.png",
+        "show_count": true,
+        "sender": "Kersty",
+        "headline": "Hitting pause, not stop.",
+        "message": "We're on a winter break, but the shop's wide open. Orders from 29 Dec dispatch from 14 January.",
+        "position": "right",
+        "open_delay": 2
       }
     }
   },
