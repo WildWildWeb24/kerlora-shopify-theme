@@ -414,7 +414,7 @@
       "settings": {
         "enabled": false,
         "preview_in_editor": true,
-        "show_from": "2026-12-20",
+        "show_from": "2026-12-14",
         "show_until": "2027-01-13",
         "image": "shopify://shop_images/favicon.png",
         "show_count": true,
