@@ -11,6 +11,13 @@
   "type": "footer",
   "name": "Footer",
   "sections": {
+    "kerlora_break_bubble": {
+      "type": "kerlora-break-bubble",
+      "settings": {
+        "enabled": false,
+        "preview_in_editor": true
+      }
+    },
     "benefits_bar_yqHqUW": {
       "type": "benefits-bar",
       "blocks": {
@@ -418,6 +425,7 @@
     "footer",
     "custom_content_gW4P7T",
     "mobile-sticky-bar",
-    "age-verifier-popup"
+    "age-verifier-popup",
+    "kerlora_break_bubble"
   ]
 }

@@ -1,0 +1,292 @@
+{%- comment -%}
+  ============================================================
+  KERLORA – WINTER BREAK CHAT BUBBLE  (section)
+  ------------------------------------------------------------
+  FILE:    sections/kerlora-break-bubble.liquid
+  STATUS:  OFF by default. Nothing shows on the live store until
+           "Show on store" is ticked in the theme editor.
+
+  WHERE TO SWITCH IT ON / EDIT IT
+    Online Store > Themes > Customize
+    > left sidebar, Footer area > "Add section"
+    > "Winter break bubble"
+    Adding it to the Footer area puts it on every page.
+    All copy, the circle image, dates and on/off live in that
+    section's settings (see {% schema %} at the bottom).
+
+  PREVIEW WITHOUT GOING LIVE
+    Tick "Preview in theme editor" (leave "Show on store" off).
+    It then appears only inside the editor, always open, ignoring
+    dates – customers never see it.
+  ============================================================
+{%- endcomment -%}
+
+{%- liquid
+  # ---- Decide whether to render at all ----
+  # Live store: needs "Show on store" ticked.
+  # Theme editor: shows if either box is ticked.
+  assign render_bubble = false
+  if section.settings.enabled
+    assign render_bubble = true
+  elsif request.design_mode and section.settings.preview_in_editor
+    assign render_bubble = true
+  endif
+-%}
+
+{%- if render_bubble -%}
+<div
+  class="kb-break kb-break--{{ section.settings.position }}"
+  id="kb-break-{{ section.id }}"
+  data-from="{{ section.settings.show_from | escape }}"
+  data-until="{{ section.settings.show_until | escape }}"
+  data-delay="{{ section.settings.open_delay }}"
+  data-message="{{ section.settings.message | escape }}"
+  data-editor="{{ request.design_mode }}"
+  hidden
+>
+  {%- comment -%} ---------- THE MESSAGE BUBBLE ---------- {%- endcomment -%}
+  <div class="kb-break__bubble" role="status" aria-live="polite">
+    <button type="button" class="kb-break__close" aria-label="Close message">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+
+    {%- comment -%} Sender line – edit "Sender name" in the editor {%- endcomment -%}
+    {%- if section.settings.sender != blank -%}
+      <p class="kb-break__from">{{ section.settings.sender | escape }}</p>
+    {%- endif -%}
+
+    {%- comment -%} Headline (bold first line) – edit "Headline" in the editor {%- endcomment -%}
+    {%- if section.settings.headline != blank -%}
+      <p class="kb-break__headline">{{ section.settings.headline | escape }}</p>
+    {%- endif -%}
+
+    {%- comment -%} Body text – typed in after the "…" dots. Edit "Message" in the editor {%- endcomment -%}
+    <p class="kb-break__msg">
+      <span class="kb-break__dots" aria-hidden="true"><span></span><span></span><span></span></span>
+    </p>
+  </div>
+
+  {%- comment -%} ---------- THE STICKY CIRCLE BADGE ---------- {%- endcomment -%}
+  <button type="button" class="kb-break__badge" aria-label="Open message from {{ shop.name | escape }}">
+    {%- comment -%}
+      Circle image priority:
+        1. "Circle image" picked in this section
+        2. Store logo from Settings > Brand
+        3. A blue "K"
+    {%- endcomment -%}
+    {%- if section.settings.image -%}
+      {{ section.settings.image | image_url: width: 160 | image_tag: alt: shop.name, class: 'kb-break__img', loading: 'lazy' }}
+    {%- elsif shop.brand.logo -%}
+      {{ shop.brand.logo | image_url: width: 160 | image_tag: alt: shop.name, class: 'kb-break__img kb-break__img--logo', loading: 'lazy' }}
+    {%- else -%}
+      <span class="kb-break__k">K</span>
+    {%- endif -%}
+
+    {%- if section.settings.show_count -%}
+      <span class="kb-break__count">1</span>
+    {%- endif -%}
+  </button>
+</div>
+
+<style>
+  /* Position: fixed = sticky on screen while scrolling */
+  #kb-break-{{ section.id }}{position:fixed;bottom:20px;z-index:60;font-family:inherit}
+  #kb-break-{{ section.id }}.kb-break--left{left:20px}
+  #kb-break-{{ section.id }}.kb-break--right{right:20px}
+  #kb-break-{{ section.id }}[hidden]{display:none}
+
+  /* Circle badge */
+  #kb-break-{{ section.id }} .kb-break__badge{position:relative;width:56px;height:56px;border-radius:50%;background:#fff;border:1px solid #E5E5E5;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  /* Picked image fills the circle; store logo sits inside it */
+  #kb-break-{{ section.id }} .kb-break__img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+  #kb-break-{{ section.id }} .kb-break__img--logo{width:34px;height:34px;border-radius:0;object-fit:contain}
+  #kb-break-{{ section.id }} .kb-break__k{font-size:20px;font-weight:500;color:#0057B8}
+  #kb-break-{{ section.id }} .kb-break__count{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;border-radius:50%;background:#0057B8;color:#fff;font-size:11px;line-height:16px;text-align:center;border:2px solid #fff}
+
+  /* Message bubble */
+  #kb-break-{{ section.id }} .kb-break__bubble{position:absolute;bottom:72px;width:300px;max-width:calc(100vw - 40px);background:#fff;border:1px solid #E5E5E5;border-radius:8px;padding:14px 36px 14px 16px;color:#151515;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .3s ease,transform .3s ease}
+  #kb-break-{{ section.id }}.kb-break--left .kb-break__bubble{left:0}
+  #kb-break-{{ section.id }}.kb-break--right .kb-break__bubble{right:0}
+  #kb-break-{{ section.id }} .kb-break__bubble.is-open{opacity:1;transform:none;pointer-events:auto}
+  /* Little tail pointing at the badge */
+  #kb-break-{{ section.id }} .kb-break__bubble:after{content:"";position:absolute;bottom:-6px;width:10px;height:10px;background:#fff;border-right:1px solid #E5E5E5;border-bottom:1px solid #E5E5E5;transform:rotate(45deg)}
+  #kb-break-{{ section.id }}.kb-break--left .kb-break__bubble:after{left:22px}
+  #kb-break-{{ section.id }}.kb-break--right .kb-break__bubble:after{right:22px}
+
+  #kb-break-{{ section.id }} .kb-break__from{margin:0 0 4px;font-size:12px;color:#5F5F5F}
+  #kb-break-{{ section.id }} .kb-break__headline{margin:0 0 4px;font-size:14px;font-weight:600;line-height:1.4}
+  #kb-break-{{ section.id }} .kb-break__msg{margin:0;font-size:14px;line-height:1.5}
+  #kb-break-{{ section.id }} .kb-break__close{position:absolute;top:6px;right:6px;background:none;border:0;padding:6px;color:#5F5F5F;cursor:pointer}
+
+  /* "Typing…" dots */
+  #kb-break-{{ section.id }} .kb-break__dots span{display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:#B7B5B0;animation:kbDots 1s infinite}
+  #kb-break-{{ section.id }} .kb-break__dots span:nth-child(2){animation-delay:.15s}
+  #kb-break-{{ section.id }} .kb-break__dots span:nth-child(3){animation-delay:.3s}
+  @keyframes kbDots{0%,100%{opacity:.3}50%{opacity:1}}
+
+  /* Mobile */
+  @media (max-width:749px){
+    #kb-break-{{ section.id }}{bottom:12px}
+    #kb-break-{{ section.id }}.kb-break--left{left:12px}
+    #kb-break-{{ section.id }}.kb-break--right{right:12px}
+    #kb-break-{{ section.id }} .kb-break__badge{width:50px;height:50px}
+    #kb-break-{{ section.id }} .kb-break__bubble{bottom:64px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #kb-break-{{ section.id }} .kb-break__bubble{transition:none}
+    #kb-break-{{ section.id }} .kb-break__dots span{animation:none}
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById('kb-break-{{ section.id }}');
+    if (!root) return;
+
+    var inEditor = root.dataset.editor === 'true';
+    var bubble = root.querySelector('.kb-break__bubble');
+    var msg = root.querySelector('.kb-break__msg');
+    var count = root.querySelector('.kb-break__count');
+    var KEY = 'kb-break-dismissed';
+
+    // ---- Date window (live store only; ignored in the editor) ----
+    // Dates come from "Show from" / "Show until" in the editor, format YYYY-MM-DD.
+    // "Show until" is the LAST day it shows.
+    if (!inEditor) {
+      var now = new Date();
+      var from = root.dataset.from ? new Date(root.dataset.from + 'T00:00:00') : null;
+      var until = root.dataset.until ? new Date(root.dataset.until + 'T23:59:59') : null;
+      if ((from && now < from) || (until && now > until)) return;
+    }
+
+    root.hidden = false;
+    var typed = false;
+
+    function open() {
+      bubble.classList.add('is-open');
+      if (count) count.style.display = 'none';
+      if (!typed) {
+        typed = true;
+        setTimeout(function () { msg.textContent = root.dataset.message; }, inEditor ? 0 : 1200);
+      }
+    }
+    function close() {
+      bubble.classList.remove('is-open');
+      // Remember for this visit so it doesn't pop open again on every page
+      if (!inEditor) { try { sessionStorage.setItem(KEY, '1'); } catch (e) {} }
+    }
+
+    root.querySelector('.kb-break__badge').addEventListener('click', function () {
+      bubble.classList.contains('is-open') ? close() : open();
+    });
+    root.querySelector('.kb-break__close').addEventListener('click', close);
+
+    // In the editor: always open so copy changes are visible straight away
+    if (inEditor) { open(); return; }
+
+    var dismissed = false;
+    try { dismissed = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
+    if (!dismissed) setTimeout(open, (parseInt(root.dataset.delay, 10) || 2) * 1000);
+    else if (count) count.style.display = 'none';
+  })();
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Winter break bubble",
+  "tag": "div",
+  "settings": [
+    { "type": "header", "content": "On / off" },
+    {
+      "type": "checkbox",
+      "id": "enabled",
+      "label": "Show on store",
+      "info": "Customers see the bubble only when this is ticked, and only between the dates below.",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "preview_in_editor",
+      "label": "Preview in theme editor",
+      "info": "Shows it here in the editor only, so you can check copy and image. Customers won't see it.",
+      "default": true
+    },
+
+    { "type": "header", "content": "Dates" },
+    {
+      "type": "text",
+      "id": "show_from",
+      "label": "Show from",
+      "info": "Format YYYY-MM-DD",
+      "default": "2026-12-20"
+    },
+    {
+      "type": "text",
+      "id": "show_until",
+      "label": "Show until (last day)",
+      "info": "Format YYYY-MM-DD",
+      "default": "2027-01-13"
+    },
+
+    { "type": "header", "content": "Circle image" },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Circle image",
+      "info": "Square image works best, at least 160 × 160px. Leave empty to use the store logo."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_count",
+      "label": "Show blue \"1\" notification dot",
+      "default": true
+    },
+
+    { "type": "header", "content": "Copy" },
+    {
+      "type": "text",
+      "id": "sender",
+      "label": "Sender name",
+      "default": "Kersty from Kerlora"
+    },
+    {
+      "type": "text",
+      "id": "headline",
+      "label": "Headline",
+      "default": "Gone stretching, back soon."
+    },
+    {
+      "type": "textarea",
+      "id": "message",
+      "label": "Message",
+      "default": "We're on a winter break from 29 Dec, but keep the orders coming. Everything ships from 14 January. Thanks for your patience!"
+    },
+
+    { "type": "header", "content": "Behaviour" },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "Position",
+      "options": [
+        { "value": "left", "label": "Bottom left" },
+        { "value": "right", "label": "Bottom right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "open_delay",
+      "label": "Open message after",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 2
+    }
+  ],
+  "presets": [
+    { "name": "Winter break bubble" }
+  ]
+}
+{% endschema %}
