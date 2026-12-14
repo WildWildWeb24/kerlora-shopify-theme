@@ -411,7 +411,6 @@
     },
     "kerlora_break_bubble": {
       "type": "kerlora-break-bubble",
-      "disabled": true,
       "settings": {
         "enabled": false,
         "preview_in_editor": true,
