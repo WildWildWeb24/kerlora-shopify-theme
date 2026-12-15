@@ -412,7 +412,7 @@
     "kerlora_break_bubble": {
       "type": "kerlora-break-bubble",
       "settings": {
-        "enabled": false,
+        "enabled": true,
         "preview_in_editor": true,
         "show_from": "2026-12-13",
         "show_until": "2027-01-13",
