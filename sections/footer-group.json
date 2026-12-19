@@ -419,8 +419,8 @@
         "image": "shopify://shop_images/favicon.png",
         "show_count": true,
         "sender": "Kersty",
-        "headline": "Hitting pause, not stop.",
-        "message": "We're on a winter break, but the shop's wide open. Orders from 29 Dec dispatch from 14 January.",
+        "headline": "We're open! Shop as usual.",
+        "message": "Last dispatch before my little break is 28 Dec. You can keep ordering the whole time, and anything placed after 28 Dec will be dispatched on 14 January 2027.",
         "position": "right",
         "open_delay": 2
       }
