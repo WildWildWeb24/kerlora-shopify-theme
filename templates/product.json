@@ -125,7 +125,7 @@
           "type": "collapsible_tab",
           "settings": {
             "heading": "Return and Exchange",
-            "content": "<ul><li>Exchanges and returns are accepted within 14 days of receiving the shipment.</li><li>No returns on sale items.</li><li>Items must be in their original condition, with labels and tags intact.</li><li>Approved refunds are issued to your original payment method within 14 business days.</li><li>View our complete return and exchange policy <a href=\"/pages/returns-shipping-policy\" title=\"Returns & Shipping Policy\">here</a>.</li><li>To raise a request, email hello@kerlora.com</li></ul>",
+            "content": "<ul><li>Exchanges and returns are accepted within 14 days of receiving the shipment.</li><li>No returns on sale items.</li><li>Items must be in their original condition, with labels and tags intact.</li><li>Approved refunds are issued to your original payment method within 14 business days.</li><li>View our complete return and exchange policy <a href=\"/pages/returns-policy\" title=\"Returns Policy\">here</a>.</li><li>To raise a request, email hello@kerlora.com</li></ul>",
             "liquid": "",
             "default_open": false
           }
