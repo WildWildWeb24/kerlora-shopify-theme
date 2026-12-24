@@ -177,7 +177,12 @@
             "show_dispatch_notice": true,
             "dispatch_heading": "Dispatch:",
             "dispatch_message": "Last dispatch before my little break is 28 Dec. You can keep ordering the whole time, and anything placed after 28 Dec will be dispatched on 14 January 2027.",
-            "dispatch_until": "2027-01-13"
+            "dispatch_until": "2027-01-13",
+            "show_returns": true,
+            "returns_heading": "14-day returns:",
+            "returns_text": "Request a return within 14 days of delivery. You pay the return postage, but it's free if your item is damaged, faulty or incorrect.",
+            "returns_page": "returns-policy",
+            "returns_link_label": "Returns policy"
           }
         },
         "custom_liquid_tyKhae": {
