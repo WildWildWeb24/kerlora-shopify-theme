@@ -173,7 +173,7 @@
             "progress_below_text": "You're [amount] away from FREE Shipping",
             "progress_reached_text": "You qualify for FREE Shipping",
             "margin_top": 0,
-            "margin_bottom": 20,
+            "margin_bottom": 12,
             "show_dispatch_notice": true,
             "dispatch_heading": "Dispatch:",
             "dispatch_message": "Last dispatch before my little break is 28 Dec. You can keep ordering the whole time, and anything placed after 28 Dec will be dispatched on 14 January 2027.",
@@ -182,11 +182,10 @@
         },
         "custom_liquid_tyKhae": {
           "type": "custom_liquid",
-          "disabled": true,
           "settings": {
-            "custom_liquid": "<style>\n  #bwb-badge-{{ block.id }} {\n    display: flex;\n    align-items: center;\n    gap: 12px;\n    max-width: 100%;\n    padding: 8px 0;\n    color: inherit;\n    text-decoration: none;\n  }\n\n  #bwb-badge-{{ block.id }} img {\n    display: block;\n    flex: 0 0 48px;\n    width: 48px;\n    height: auto;\n    border: 0;\n    background: transparent;\n    box-shadow: none;\n  }\n\n  #bwb-badge-{{ block.id }} span {\n    font-family: inherit;\n    font-size: 13px;\n    line-height: 1.5;\n  }\n\n  #bwb-badge-{{ block.id }}:focus-visible {\n    outline: 2px solid currentColor;\n    outline-offset: 4px;\n  }\n</style>\n\n<a\n  id=\"bwb-badge-{{ block.id }}\"\n  href=\"https://buywomenbuilt.com\"\n>\n  <img\n    src=\"https://cdn.shopify.com/s/files/1/0944/5625/0633/files/buy_women_buit_logo.svg?v=1795001364\"\n    alt=\"KËRLORA is a proud member of Buy Women Built\"\n    loading=\"lazy\"\n  >\n  <span>Proud member of Buy Women Built</span>\n</a>",
+            "custom_liquid": "<style>\n  .buy-women-built-badge {\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    width: fit-content;\n    max-width: 100%;\n    margin: 0;\n    color: inherit;\n    font: inherit;\n    font-size: 13px;\n    line-height: 1.35;\n  }\n  .buy-women-built-badge img {\n    display: block;\n    width: 48px;\n    max-width: 24vw;\n    height: auto;\n    border: 0;\n    flex: 0 0 auto;\n  }\n  .buy-women-built-badge strong { font-weight: 700; }\n  @media (max-width: 480px) {\n    .buy-women-built-badge { gap: 8px; font-size: 12px; }\n  }\n</style>\n<div class=\"buy-women-built-badge\">\n  <a href=\"https://buywomenbuilt.com\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"KËRLORA is a proud member of Buy Women Built\">\n    <img src=\"https://cdn.shopify.com/s/files/1/0944/5625/0633/files/buy_women_buit_logo.svg?v=1795001364\" alt=\"KËRLORA is a proud member of Buy Women Built\" loading=\"lazy\">\n  </a>\n  <strong>Proud member of Buy Women Built</strong>\n</div>",
             "margin_top": 0,
-            "margin_bottom": 8
+            "margin_bottom": 0
           }
         }
       },
@@ -233,14 +232,6 @@
         "background_color": "#ffffff",
         "text_color": "#171717",
         "border_color": "#c8c8c8"
-      }
-    },
-    "custom_liquid_wJ9hxK": {
-      "type": "custom-liquid",
-      "name": "Custom liquid",
-      "settings": {
-        "custom_liquid": "<style>\n  .buy-women-built-badge {\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    width: fit-content;\n    max-width: 100%;\n    margin: 10px 0;\n    color: inherit;\n    font: inherit;\n    font-size: 13px;\n    line-height: 1.35;\n  }\n  .buy-women-built-badge img {\n    display: block;\n    width: 48px;\n    max-width: 24vw;\n    height: auto;\n    border: 0;\n    flex: 0 0 auto;\n  }\n  @media (max-width: 480px) {\n    .buy-women-built-badge { gap: 8px; font-size: 12px; }\n  }\n</style>\n<div class=\"buy-women-built-badge\">\n  <a href=\"https://buywomenbuilt.com\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"KËRLORA is a proud member of Buy Women Built\">\n    <img src=\"https://cdn.shopify.com/s/files/1/0944/5625/0633/files/buy_women_buit_logo.svg?v=1795001364\" alt=\"KËRLORA is a proud member of Buy Women Built\" loading=\"lazy\">\n  </a>\n  <span>Proud member of Buy Women Built</span>\n</div>",
-        "custom_class": ""
       }
     },
     "www_product_information_tabs_7y7Rx7": {
@@ -508,7 +499,6 @@
   },
   "order": [
     "www_main_product_dzpQW4",
-    "custom_liquid_wJ9hxK",
     "www_product_information_tabs_7y7Rx7",
     "main",
     "product-details-tabs",
