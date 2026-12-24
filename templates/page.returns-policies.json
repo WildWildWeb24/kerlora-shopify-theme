@@ -9,6 +9,15 @@
  */
 {
   "sections": {
+    "dispatch_notice": {
+      "type": "dispatch-notice",
+      "settings": {
+        "page": "delivery-policy",
+        "heading": "Dispatch:",
+        "message": "Last dispatch before my little break is 28 Dec. You can keep ordering the whole time, and anything placed after 28 Dec will be dispatched on 14 January 2027.",
+        "show_until": "2027-01-13"
+      }
+    },
     "main": {
       "type": "page",
       "settings": {}
@@ -192,6 +201,7 @@
     }
   },
   "order": [
+    "dispatch_notice",
     "main",
     "image_with_text_2_x97V6c",
     "product_bundles_Thn39L",

@@ -1,0 +1,52 @@
+{%- comment -%}
+  Temporary dispatch notice for a single page.
+  Shows only on the page picked in the settings, up to and including the last day, then removes itself.
+{%- endcomment -%}
+{%- liquid
+  assign show_notice = false
+  assign show_until = section.settings.show_until | strip
+  assign store_today = 'now' | date: '%Y-%m-%d'
+  if section.settings.message != blank
+    if section.settings.page == blank or section.settings.page.handle == page.handle
+      if show_until == blank or store_today <= show_until
+        assign show_notice = true
+      endif
+    endif
+  endif
+-%}
+{%- if show_notice -%}
+  <div class="container dispatch-notice" id="dispatch-notice-{{ section.id }}" data-until="{{ show_until | escape }}">
+    <div class="dispatch-notice__box">
+      {%- if section.settings.heading != blank -%}<strong>{{ section.settings.heading }}</strong>{%- endif %}
+      {{ section.settings.message }}
+    </div>
+  </div>
+  <style>
+    .dispatch-notice { padding-top: 24px; }
+    .dispatch-notice[hidden] { display: none; }
+    .dispatch-notice__box { padding: 14px 16px; border: 1px solid #c8c8c8; background: #f5f5ec; color: #171717; font-size: 15px; line-height: 1.5; text-align: center; }
+    .dispatch-notice__box strong { font-weight: 600; }
+  </style>
+  <script>
+    (function () {
+      // Pages can be cached, so re-check the last day using UK time.
+      var notice = document.getElementById('dispatch-notice-{{ section.id }}');
+      if (!notice || !notice.dataset.until) return;
+      var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      if (today > notice.dataset.until) notice.hidden = true;
+    })();
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Dispatch notice",
+  "settings": [
+    { "type": "page", "id": "page", "label": "Show only on this page", "info": "Leave empty to show on every page that uses this template." },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Dispatch:" },
+    { "type": "textarea", "id": "message", "label": "Message" },
+    { "type": "text", "id": "show_until", "label": "Show until (last day)", "info": "Format YYYY-MM-DD. The notice disappears the next day." }
+  ],
+  "presets": [{ "name": "Dispatch notice" }]
+}
+{% endschema %}
