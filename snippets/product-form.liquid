@@ -26,13 +26,18 @@
     assign selected_variant_id = product.selected_variant.id
   endunless
 
+  assign require_choice = false
+  if template == 'quickview' and product.available
+    assign require_choice = true
+  endif
+
   if enableCardButton == nil
     assign enableCardButton = true
   endif
 -%}
 {%- unless product.has_only_default_variant -%}
   <div class="main-product__block main-product__block-variant_picker">
-    {% render 'product-option', product: product, update_browser_history: false, product_form_id: product_form_id %}
+    {% render 'product-option', product: product, update_browser_history: false, product_form_id: product_form_id, require_choice: require_choice %}
   </div>
 {%- endunless -%}
 <div class="main-product__block main-product__block-buy_buttons">

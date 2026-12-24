@@ -447,7 +447,7 @@
         "unavailable": "Couldn't load pickup availability",
         "refresh": "Refresh"
       },
-      "select_variant": "Please select a variant before adding the product to your cart.",
+      "select_variant": "Please select a size before adding this to your cart.",
       "preorder_note": "Preorder item",
       "sale_text": "Sale",
       "inventory_quantity_html": "<span class=\"m-product-inventory__quantity\">{{ quantity }}</span> In stock",

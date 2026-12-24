@@ -833,6 +833,7 @@
             "button_label": "Sign up",
             "success_message": "Thanks for signing up. Your subscription has been received.",
             "close_label": "Close newsletter signup",
+            "delay_seconds": 20,
             "desktop_width_percent": 100
           },
           "blocks": {}

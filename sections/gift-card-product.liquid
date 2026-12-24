@@ -3,6 +3,12 @@
   assign today = 'now' | date: '%Y-%m-%d'
   assign max_date = 'now' | date: '%s' | plus: 7776000 | date: '%Y-%m-%d'
   assign product_form_id = 'GiftCardProductForm-' | append: section.id
+
+  # The customer must choose an amount when there is more than one.
+  assign needs_amount = false
+  if product.available and product.variants.size > 1
+    assign needs_amount = true
+  endif
 -%}
 
 <style>
@@ -59,7 +65,28 @@
   #GCP-{{ section.id }} .gcp__btn--primary { background: var(--btn-bg, #262626); color: var(--btn-text, #fff); border: 1px solid var(--btn-bg, #262626); }
   #GCP-{{ section.id }} .gcp__btn--secondary { background: var(--btn2-bg, #fff); color: var(--btn2-text, #222); border: 1px solid var(--btn2-text, #222); }
   #GCP-{{ section.id }} .gcp__btn[disabled] { opacity: .5; cursor: not-allowed; }
+  #GCP-{{ section.id }} .gcp__terms { border-top: 1px solid var(--border, #d4d4d4); border-bottom: 1px solid var(--border, #d4d4d4); text-align: left; }
+  #GCP-{{ section.id }} .gcp__terms summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-size: 14px; cursor: pointer; list-style: none; }
+  #GCP-{{ section.id }} .gcp__terms summary::-webkit-details-marker { display: none; }
+  #GCP-{{ section.id }} .gcp__terms summary::after { content: "+"; font-size: 20px; line-height: 1; }
+  #GCP-{{ section.id }} .gcp__terms[open] summary::after { content: "\2212"; }
+  #GCP-{{ section.id }} .gcp__terms-content { padding-bottom: 20px; font-size: 13px; line-height: 1.5; }
   #GCP-{{ section.id }} .gcp__note { margin: 14px 0 0; font-size: 12px; line-height: 1.5; color: var(--help-color, #6b6b6b); }
+
+  #GCP-{{ section.id }} .gcp__error--top { margin: 0 0 14px; text-align: center; }
+  #GCP-{{ section.id }} .gcp__error[hidden] { display: none; }
+  #GCP-{{ section.id }} .gcp__field .is-missing { border-color: #b42318 !important; }
+  #GCP-{{ section.id }} .gcp__amounts.is-missing .gcp__choice span { border-color: #b42318; }
+
+  /* Sticky add to cart */
+  #GCP-{{ section.id }} .gcp__bar { position: fixed; z-index: 80; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: space-between; gap: 15px; min-height: 68px; padding: 10px max(14px, calc((100vw - {{ section.settings.max_width }}px) / 2)); border-top: 1px solid #d4d4d4; background: #fff; visibility: hidden; transform: translateY(100%); transition: transform .2s ease, visibility .2s; }
+  #GCP-{{ section.id }} .gcp__bar.is-visible { visibility: visible; transform: none; }
+  #GCP-{{ section.id }} .gcp__bar-info { display: flex; min-width: 0; flex-direction: column; gap: 2px; text-align: left; }
+  #GCP-{{ section.id }} .gcp__bar-title { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+  #GCP-{{ section.id }} .gcp__bar-price { font-size: 13px; font-weight: 600; }
+  #GCP-{{ section.id }} .gcp__bar-btn { flex: 0 0 auto; min-width: 170px; min-height: 44px; padding: 11px 18px; border: 0; background: #262626; color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+  #GCP-{{ section.id }} .gcp__bar-btn[disabled] { opacity: .5; cursor: not-allowed; }
+  @media (prefers-reduced-motion: reduce) { #GCP-{{ section.id }} .gcp__bar { transition: none; } }
 
   @media (max-width: 767px) {
     #GCP-{{ section.id }} { padding-left: 20px; padding-right: 20px; }
@@ -71,7 +98,7 @@
 <section id="GCP-{{ section.id }}" data-gcp>
   <div class="gcp__inner">
     {%- form 'product', product, id: product_form_id, class: 'gcp__form', data-gcp-form: '' -%}
-      <input type="hidden" name="id" value="{{ current_variant.id }}" data-gcp-variant-id>
+      <input type="hidden" name="id" value="{% unless needs_amount %}{{ current_variant.id }}{% endunless %}" data-gcp-variant-id>
 
       {%- for block in section.blocks -%}
         {%- case block.type -%}
@@ -133,6 +160,7 @@
             <div
               class="gcp__block"
               style="--mt: {{ block.settings.margin_top }}px; --mb: {{ block.settings.margin_bottom }}px; --title-size: {{ block.settings.title_size }}px; --title-color: {{ block.settings.title_color }}; --num-bg: {{ block.settings.number_background }}; --num-text: {{ block.settings.number_color }}; --accent: {{ block.settings.selected_background }}; --accent-text: {{ block.settings.selected_text_color }}; --border: {{ block.settings.border_color }}; --field-bg: {{ block.settings.button_background }}; --btn-text: {{ block.settings.button_text_color }}; --btn-h: {{ block.settings.button_height }}px; --btn-size: {{ block.settings.font_size }}px; --btn-radius: {{ block.settings.radius }}px; --help-color: {{ block.settings.help_color }};"
+              data-gcp-amount
               {{ block.shopify_attributes }}
             >
               {%- if block.settings.title != blank -%}
@@ -141,10 +169,11 @@
                   {{ block.settings.title }}
                 </h2>
               {%- endif -%}
+              <p class="gcp__error gcp__error--top" role="alert" data-gcp-amount-error hidden>{{ block.settings.amount_error | default: 'Select your amount' }}</p>
               <div class="gcp__amounts" role="radiogroup" aria-label="{{ block.settings.title | escape }}">
                 {%- for variant in product.variants -%}
                   <label class="gcp__choice">
-                    <input type="radio" name="gcp-amount" value="{{ variant.id }}" data-available="{{ variant.available }}" {% if variant.id == current_variant.id %}checked{% endif %} {% unless variant.available %}disabled{% endunless %}>
+                    <input type="radio" name="gcp-amount" value="{{ variant.id }}" data-available="{{ variant.available }}" {% if variant.id == current_variant.id and needs_amount == false %}checked{% endif %} {% unless variant.available %}disabled{% endunless %}>
                     <span>{%- if block.settings.show_variant_title and variant.title != 'Default Title' -%}{{ variant.title }}{%- else -%}{{ variant.price | money_without_trailing_zeros }}{%- endif -%}</span>
                   </label>
                 {%- endfor -%}
@@ -166,6 +195,7 @@
                   {{ block.settings.title }}
                 </h2>
               {%- endif -%}
+              <p class="gcp__error gcp__error--top" role="alert" data-gcp-error data-form-error="{{ block.settings.form_error | default: 'Fill the form first.' | escape }}" data-email-error="{{ block.settings.email_error | escape }}" hidden></p>
               <div class="gcp__field">
                 <label for="GCP-email-{{ block.id }}">{{ block.settings.email_label }}</label>
                 <input type="email" id="GCP-email-{{ block.id }}" name="properties[Recipient email]" autocomplete="off" data-gcp-email>
@@ -173,13 +203,13 @@
               {%- if block.settings.show_name -%}
                 <div class="gcp__field">
                   <label for="GCP-name-{{ block.id }}">{{ block.settings.name_label }}</label>
-                  <input type="text" id="GCP-name-{{ block.id }}" name="properties[Recipient name]" autocomplete="off">
+                  <input type="text" id="GCP-name-{{ block.id }}" name="properties[Recipient name]" autocomplete="off" {% if block.settings.require_name != false %}data-gcp-required{% endif %}>
                 </div>
               {%- endif -%}
               {%- if block.settings.show_from -%}
                 <div class="gcp__field">
                   <label for="GCP-from-{{ block.id }}">{{ block.settings.from_label }}</label>
-                  <input type="text" id="GCP-from-{{ block.id }}" name="properties[From]" autocomplete="name">
+                  <input type="text" id="GCP-from-{{ block.id }}" name="properties[From]" autocomplete="name" {% if block.settings.require_from != false %}data-gcp-required{% endif %}>
                 </div>
               {%- endif -%}
               {%- if block.settings.show_message -%}
@@ -195,7 +225,6 @@
                   <input type="date" id="GCP-send-{{ block.id }}" name="properties[Send on]" min="{{ today }}" max="{{ max_date }}" value="{{ today }}">
                 </div>
               {%- endif -%}
-              <p class="gcp__error" role="alert" data-gcp-error hidden>{{ block.settings.email_error }}</p>
             </div>
 
           {%- when 'add_to_cart' -%}
@@ -205,8 +234,8 @@
               {{ block.shopify_attributes }}
             >
               <p class="gcp__error" role="alert" data-gcp-cart-error hidden>{{ block.settings.generic_error }}</p>
-              <button type="submit" name="add" class="gcp__btn gcp__btn--primary" data-gcp-add data-add-label="{{ block.settings.add_label | escape }}" data-sold-out-label="{{ block.settings.sold_out_label | escape }}" {% unless current_variant.available %}disabled{% endunless %}>
-                <span data-gcp-add-text>{% if current_variant.available %}{{ block.settings.add_label }}{% else %}{{ block.settings.sold_out_label }}{% endif %}</span>
+              <button type="submit" name="add" class="gcp__btn gcp__btn--primary" data-gcp-add data-add-label="{{ block.settings.add_label | escape }}" data-select-label="{{ block.settings.select_label | default: 'Select your amount' | escape }}" data-sold-out-label="{{ block.settings.sold_out_label | escape }}" {% unless current_variant.available or needs_amount %}disabled{% endunless %}>
+                <span data-gcp-add-text>{% if needs_amount %}{{ block.settings.select_label | default: 'Select your amount' }}{% elsif current_variant.available %}{{ block.settings.add_label }}{% else %}{{ block.settings.sold_out_label }}{% endif %}</span>
               </button>
               {%- if block.settings.show_buy_now -%}
                 <button type="button" class="gcp__btn gcp__btn--secondary" data-gcp-buy>{{ block.settings.buy_now_label }}</button>
@@ -214,9 +243,31 @@
               {%- if block.settings.note != blank -%}<p class="gcp__note">{{ block.settings.note }}</p>{%- endif -%}
             </div>
 
+          {%- when 'terms' -%}
+            {%- if block.settings.content != blank -%}
+              <details
+                class="gcp__block gcp__terms"
+                style="--mt: {{ block.settings.margin_top }}px; --mb: {{ block.settings.margin_bottom }}px; --border: {{ block.settings.border_color }};"
+                {% if block.settings.open_by_default %}open{% endif %}
+                {{ block.shopify_attributes }}
+              >
+                <summary>{{ block.settings.title }}</summary>
+                <div class="gcp__terms-content rte">{{ block.settings.content }}</div>
+              </details>
+            {%- endif -%}
+
         {%- endcase -%}
       {%- endfor -%}
     {%- endform -%}
+  </div>
+
+  {%- comment -%} Sticky bar: shown whenever the main button is off screen {%- endcomment -%}
+  <div class="gcp__bar" data-gcp-bar>
+    <div class="gcp__bar-info">
+      <span class="gcp__bar-title">{{ product.title }}</span>
+      <span class="gcp__bar-price" data-gcp-bar-price>{% unless needs_amount %}{{ current_variant.price | money_without_trailing_zeros }}{% endunless %}</span>
+    </div>
+    <button type="button" class="gcp__bar-btn" data-gcp-bar-add></button>
   </div>
 </section>
 
@@ -232,6 +283,13 @@
     var emailInput = root.querySelector('[data-gcp-email]');
     var errorBox = recipient ? recipient.querySelector('[data-gcp-error]') : null;
     var cartError = root.querySelector('[data-gcp-cart-error]');
+    var amountBlock = root.querySelector('[data-gcp-amount]');
+    var amountError = root.querySelector('[data-gcp-amount-error]');
+    var amounts = root.querySelector('.gcp__amounts');
+    var bar = root.querySelector('[data-gcp-bar]');
+    var barBtn = root.querySelector('[data-gcp-bar-add]');
+    var barPrice = root.querySelector('[data-gcp-bar-price]');
+    if (form) form.noValidate = true;
     var requireEmail = recipient ? recipient.getAttribute('data-require-email') === 'true' : false;
 
     /* Design picker -> swap featured image (optional) */
@@ -249,20 +307,49 @@
       });
     });
 
-    /* Denomination picker -> variant */
-    function setAddState(available) {
+    /* Both buttons share one state */
+    function syncButtons() {
       if (!addBtn) return;
-      addBtn.disabled = !available;
+      var chosen = root.querySelector('input[name="gcp-amount"]:checked');
+      var soldOut = {{ product.available | json }} === false;
+      var label = soldOut ? addBtn.dataset.soldOutLabel : (variantInput.value ? addBtn.dataset.addLabel : addBtn.dataset.selectLabel);
       var text = addBtn.querySelector('[data-gcp-add-text]');
-      if (text) text.textContent = available ? addBtn.getAttribute('data-add-label') : addBtn.getAttribute('data-sold-out-label');
-      if (buyBtn) buyBtn.disabled = !available;
+      if (text) text.textContent = label;
+      if (barBtn) barBtn.textContent = label;
+      if (barPrice && chosen) barPrice.textContent = chosen.parentElement.textContent.trim();
+      [addBtn, buyBtn, barBtn].filter(Boolean).forEach(function (b) { b.disabled = soldOut; });
     }
+
+    /* Amount picker -> variant */
     root.querySelectorAll('input[name="gcp-amount"]').forEach(function (r) {
       r.addEventListener('change', function () {
         variantInput.value = r.value;
-        setAddState(r.getAttribute('data-available') === 'true');
+        if (amountError) amountError.hidden = true;
+        if (amounts) amounts.classList.remove('is-missing');
+        syncButtons();
       });
     });
+    syncButtons();
+
+    /* Sticky bar appears when the main button is out of view */
+    if (bar && addBtn && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        bar.classList.toggle('is-visible', !entries[0].isIntersecting);
+      }).observe(addBtn);
+    }
+    if (barBtn) barBtn.addEventListener('click', function () { add(false); });
+
+    /* Scroll a block to just below the sticky card image and header */
+    function goTo(block, field) {
+      var image = root.querySelector('.gcp__image-wrap.is-sticky');
+      var header = document.querySelector('sticky-header, .m-header');
+      var imageSpace = image ? image.offsetHeight + (parseFloat(getComputedStyle(image).top) || 0) : 0;
+      var headerSpace = header && /sticky|fixed/.test(getComputedStyle(header).position) ? header.offsetHeight : 0;
+      var top = block.getBoundingClientRect().top + window.pageYOffset - Math.max(imageSpace, headerSpace) - 16;
+      var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: Math.max(0, top), behavior: calm ? 'auto' : 'smooth' });
+      if (field) setTimeout(function () { field.focus({ preventScroll: true }); }, calm ? 0 : 500);
+    }
 
     /* Message counter */
     var msg = root.querySelector('[data-gcp-message]');
@@ -287,19 +374,38 @@
     }
 
     function valid() {
-      if (!emailInput) return true;
-      var value = emailInput.value.trim();
-      var ok = true;
-      if (requireEmail && (!value || !emailInput.checkValidity())) ok = false;
-      if (!requireEmail && value && !emailInput.checkValidity()) ok = false;
-      if (errorBox) errorBox.hidden = ok;
-      if (!ok) emailInput.focus();
+      /* 1. Amount */
+      if (!variantInput.value) {
+        if (amountError) amountError.hidden = false;
+        if (amounts) amounts.classList.add('is-missing');
+        if (amountBlock) goTo(amountBlock, amountBlock.querySelector('input[name="gcp-amount"]:not(:disabled)'));
+        return false;
+      }
+      /* 2. Recipient form */
+      if (!recipient) return true;
+      var missing = Array.from(recipient.querySelectorAll('[data-gcp-required]')).filter(function (f) { return !f.value.trim(); });
+      var email = emailInput ? emailInput.value.trim() : '';
+      if (emailInput && requireEmail && !email) missing.unshift(emailInput);
+      var badEmail = emailInput && email && !emailInput.checkValidity();
+      recipient.querySelectorAll('.is-missing').forEach(function (f) { f.classList.remove('is-missing'); });
+      missing.forEach(function (f) { f.classList.add('is-missing'); });
+      if (badEmail) emailInput.classList.add('is-missing');
+      var ok = !missing.length && !badEmail;
+      if (errorBox) {
+        errorBox.textContent = missing.length ? errorBox.dataset.formError : errorBox.dataset.emailError;
+        errorBox.hidden = ok;
+      }
+      if (!ok) goTo(recipient, badEmail ? emailInput : missing[0]);
       return ok;
     }
+    if (recipient) recipient.addEventListener('input', function (e) {
+      e.target.classList.remove('is-missing');
+      if (errorBox && !recipient.querySelector('.is-missing')) errorBox.hidden = true;
+    });
 
     function add(goCheckout) {
       if (!valid()) return;
-      var buttons = [addBtn, buyBtn].filter(Boolean);
+      var buttons = [addBtn, buyBtn, barBtn].filter(Boolean);
       buttons.forEach(function (b) { b.disabled = true; });
       if (cartError) cartError.hidden = true;
       fetch('/cart/add.js', {
@@ -313,7 +419,7 @@
         var drawer = document.querySelector('m-cart-drawer');
         if (drawer && drawer.renderContents) { drawer.renderContents(data); } else { window.location.href = '/cart'; }
       })
-      .catch(function () { if (cartError) cartError.hidden = false; })
+      .catch(function () { if (cartError) { cartError.hidden = false; cartError.scrollIntoView({ block: 'center' }); } })
       .finally(function () { buttons.forEach(function (b) { b.disabled = false; }); });
     }
 
@@ -401,6 +507,7 @@
         { "type": "text", "id": "number", "label": "Step number", "info": "Leave blank for no number.", "default": "2" },
         { "type": "text", "id": "title", "label": "Title", "default": "Choose an amount" },
         { "type": "text", "id": "help_text", "label": "Helper text", "default": "This gift card can only be used online in the currency shown." },
+        { "type": "text", "id": "amount_error", "label": "Message when no amount is chosen", "default": "Select your amount" },
         { "type": "checkbox", "id": "show_variant_title", "label": "Show variant name instead of price", "default": false },
         { "type": "header", "content": "Colors & size" },
         { "type": "color", "id": "title_color", "label": "Title", "default": "#171717" },
@@ -432,13 +539,16 @@
         { "type": "text", "id": "email_label", "label": "Email label", "default": "To (recipient's email)" },
         { "type": "checkbox", "id": "show_name", "label": "Show recipient name field", "default": true },
         { "type": "text", "id": "name_label", "label": "Recipient name label", "default": "Recipient's name" },
+        { "type": "checkbox", "id": "require_name", "label": "Require recipient name", "default": true },
         { "type": "checkbox", "id": "show_from", "label": "Show \"From\" field", "default": true },
         { "type": "text", "id": "from_label", "label": "From label", "default": "From (your name)" },
+        { "type": "checkbox", "id": "require_from", "label": "Require \"From\" name", "default": true },
         { "type": "checkbox", "id": "show_message", "label": "Show message field", "default": true },
         { "type": "text", "id": "message_label", "label": "Message label", "default": "Message" },
         { "type": "range", "id": "max_characters", "label": "Message max characters", "min": 50, "max": 500, "step": 10, "default": 150 },
         { "type": "checkbox", "id": "show_send_on", "label": "Show delivery date field", "default": true },
         { "type": "text", "id": "send_on_label", "label": "Delivery date label", "default": "Delivery date" },
+        { "type": "text", "id": "form_error", "label": "Message when the form isn't filled", "default": "Fill the form first." },
         { "type": "text", "id": "email_error", "label": "Email error message", "default": "Please enter a valid recipient email address." },
         { "type": "header", "content": "Colors & size" },
         { "type": "color", "id": "title_color", "label": "Title", "default": "#171717" },
@@ -460,6 +570,7 @@
       "limit": 1,
       "settings": [
         { "type": "text", "id": "add_label", "label": "Button label", "default": "Add to cart" },
+        { "type": "text", "id": "select_label", "label": "Button label before an amount is chosen", "default": "Select your amount" },
         { "type": "text", "id": "sold_out_label", "label": "Sold out label", "default": "Sold out" },
         { "type": "text", "id": "generic_error", "label": "Error message", "default": "Something went wrong. Please try again." },
         { "type": "checkbox", "id": "show_buy_now", "label": "Show \"Buy it now\" button", "default": false },
@@ -475,6 +586,19 @@
         { "type": "range", "id": "font_size", "label": "Font size", "min": 11, "max": 22, "step": 1, "unit": "px", "default": 14 },
         { "type": "range", "id": "radius", "label": "Corner radius", "min": 0, "max": 30, "step": 1, "unit": "px", "default": 0 },
         { "type": "header", "content": "Spacing" },
+        { "type": "range", "id": "margin_top", "label": "Margin top", "min": 0, "max": 100, "step": 2, "unit": "px", "default": 32 },
+        { "type": "range", "id": "margin_bottom", "label": "Margin bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "default": 0 }
+      ]
+    },
+    {
+      "type": "terms",
+      "name": "Terms & Conditions",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Terms & Conditions" },
+        { "type": "richtext", "id": "content", "label": "Terms" },
+        { "type": "checkbox", "id": "open_by_default", "label": "Open by default", "default": false },
+        { "type": "color", "id": "border_color", "label": "Border", "default": "#d4d4d4" },
         { "type": "range", "id": "margin_top", "label": "Margin top", "min": 0, "max": 100, "step": 2, "unit": "px", "default": 32 },
         { "type": "range", "id": "margin_bottom", "label": "Margin bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "default": 0 }
       ]

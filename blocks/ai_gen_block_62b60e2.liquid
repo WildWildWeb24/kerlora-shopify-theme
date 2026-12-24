@@ -24,7 +24,7 @@
     @media screen and (max-width: 600px) { .ai-newsletter-popup-{{ ai_gen_id }}__overlay { padding: 16px; } .ai-newsletter-popup-{{ ai_gen_id }}__dialog { width: 100%; max-width: none; padding: 48px 24px 28px; } .ai-newsletter-popup-{{ ai_gen_id }}__field { gap: 12px; } }
   {% endstyle %}
 
-  <newsletter-popup-{{ ai_gen_id }} class="ai-newsletter-popup-{{ ai_gen_id }}" data-storage-key="kerlora-newsletter-popup-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <newsletter-popup-{{ ai_gen_id }} class="ai-newsletter-popup-{{ ai_gen_id }}" data-delay="{{ block.settings.delay_seconds | default: 20 }}" data-storage-key="kerlora-newsletter-popup-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
     <div class="ai-newsletter-popup-{{ ai_gen_id }}__overlay" hidden>
       <section class="ai-newsletter-popup-{{ ai_gen_id }}__dialog" role="dialog" aria-modal="true" aria-labelledby="ai-newsletter-heading-{{ ai_gen_id }}" aria-describedby="ai-newsletter-body-{{ ai_gen_id }}">
         <button class="ai-newsletter-popup-{{ ai_gen_id }}__close" type="button" aria-label="{{ block.settings.close_label | escape }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
@@ -59,12 +59,21 @@
           try { stored = localStorage.getItem(this.key); } catch (error) {}
           if (this.form && this.form.querySelector('[role="status"]')) { try { localStorage.setItem(this.key, 'success'); } catch (error) {} return; }
           if (stored) return;
-          this.overlay.hidden = false;
-          this.closeButton.focus();
           this.closeButton.addEventListener('click', () => this.dismiss());
           this.overlay.addEventListener('click', (event) => { if (event.target === this.overlay) this.dismiss(); });
-          document.addEventListener('keydown', this.handleKeydown);
+          const delay = window.Shopify && window.Shopify.designMode ? 0 : Number(this.dataset.delay) * 1000;
+          this.timer = setTimeout(() => this.show(), delay);
           if (this.form) this.form.addEventListener('submit', () => { if (this.form.checkValidity()) { try { localStorage.setItem(this.key, 'success'); } catch (error) {} } });
+        }
+        disconnectedCallback() { clearTimeout(this.timer); document.removeEventListener('keydown', this.handleKeydown); }
+        show() {
+          /* Don't interrupt someone who is typing, or who has the cart drawer or another pop-up open */
+          const typing = document.activeElement && document.activeElement.matches('input, textarea, select');
+          const busy = document.querySelector('.m-cart-drawer--active, .m-open-modal');
+          if (typing || busy) { this.timer = setTimeout(() => this.show(), 5000); return; }
+          this.overlay.hidden = false;
+          this.closeButton.focus();
+          document.addEventListener('keydown', this.handleKeydown);
         }
         dismiss() { this.overlay.hidden = true; try { localStorage.setItem(this.key, 'dismissed'); } catch (error) {} document.removeEventListener('keydown', this.handleKeydown); }
         handleKeydown(event) {
@@ -95,6 +104,7 @@
     { "type": "text", "id": "success_message", "label": "Success message", "default": "Thanks for signing up. Your subscription has been received." },
     { "type": "text", "id": "close_label", "label": "Close button label", "default": "Close newsletter signup" },
     { "type": "header", "content": "Display" },
+    { "type": "range", "id": "delay_seconds", "label": "Show after", "min": 0, "max": 60, "step": 5, "unit": "s", "default": 20 },
     { "type": "range", "id": "desktop_width_percent", "label": "Desktop width", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 100 }
   ],
   "presets": [{ "name": "Newsletter popup" }],
