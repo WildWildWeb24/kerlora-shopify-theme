@@ -112,8 +112,8 @@
         "accordion_pV8BEy": {
           "type": "accordion",
           "settings": {
-            "title": "What is your returns policy? (Can link to the existing policy)",
-            "content": "<p>We hope you love your Kerlora pieces, but if something isn’t quite right, you<br/>can return unworn items within 14 days. You can read our full returns <a href=\"/pages/returns-shipping-policy\" title=\"Returns & Shipping Policy\">policy here.</a></p>",
+            "title": "What is your returns policy?",
+            "content": "<p>We hope you love your Kerlora pieces, but if something isn’t quite right, you<br/>can return unworn items within 14 days. You can read our full returns <a href=\"/pages/returns-policy\" title=\"Returns Policy\">policy here.</a></p>",
             "open": false
           }
         },
@@ -121,7 +121,7 @@
           "type": "accordion",
           "settings": {
             "title": "How do I return an order?",
-            "content": "<p>Email hello@kerlora.com with your order number. Full instructions are <a href=\"/pages/returns-shipping-policy\" title=\"Returns & Shipping Policy\">here</a>.</p>",
+            "content": "<p>Email hello@kerlora.com with your order number. Full instructions are <a href=\"/pages/returns-policy\" title=\"Returns Policy\">here</a>.</p>",
             "open": false
           }
         },
@@ -137,7 +137,7 @@
           "type": "accordion",
           "settings": {
             "title": "When will I receive my refund?",
-            "content": "<p>Once your return has been received and checked, refunds are processed<br/>within 14 working days.</p>",
+            "content": "<p>We’ll refund you within 14 days of receiving your return, or of you sending us proof of postage if that’s sooner.</p>",
             "open": false
           }
         },
