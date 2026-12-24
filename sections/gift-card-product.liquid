@@ -59,6 +59,12 @@
   #GCP-{{ section.id }} .gcp__btn--primary { background: var(--btn-bg, #262626); color: var(--btn-text, #fff); border: 1px solid var(--btn-bg, #262626); }
   #GCP-{{ section.id }} .gcp__btn--secondary { background: var(--btn2-bg, #fff); color: var(--btn2-text, #222); border: 1px solid var(--btn2-text, #222); }
   #GCP-{{ section.id }} .gcp__btn[disabled] { opacity: .5; cursor: not-allowed; }
+  #GCP-{{ section.id }} .gcp__terms { border-top: 1px solid var(--border, #d4d4d4); border-bottom: 1px solid var(--border, #d4d4d4); text-align: left; }
+  #GCP-{{ section.id }} .gcp__terms summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-size: 14px; cursor: pointer; list-style: none; }
+  #GCP-{{ section.id }} .gcp__terms summary::-webkit-details-marker { display: none; }
+  #GCP-{{ section.id }} .gcp__terms summary::after { content: "+"; font-size: 20px; line-height: 1; }
+  #GCP-{{ section.id }} .gcp__terms[open] summary::after { content: "\2212"; }
+  #GCP-{{ section.id }} .gcp__terms-content { padding-bottom: 20px; font-size: 13px; line-height: 1.5; }
   #GCP-{{ section.id }} .gcp__note { margin: 14px 0 0; font-size: 12px; line-height: 1.5; color: var(--help-color, #6b6b6b); }
 
   @media (max-width: 767px) {
@@ -213,6 +219,19 @@
               {%- endif -%}
               {%- if block.settings.note != blank -%}<p class="gcp__note">{{ block.settings.note }}</p>{%- endif -%}
             </div>
+
+          {%- when 'terms' -%}
+            {%- if block.settings.content != blank -%}
+              <details
+                class="gcp__block gcp__terms"
+                style="--mt: {{ block.settings.margin_top }}px; --mb: {{ block.settings.margin_bottom }}px; --border: {{ block.settings.border_color }};"
+                {% if block.settings.open_by_default %}open{% endif %}
+                {{ block.shopify_attributes }}
+              >
+                <summary>{{ block.settings.title }}</summary>
+                <div class="gcp__terms-content rte">{{ block.settings.content }}</div>
+              </details>
+            {%- endif -%}
 
         {%- endcase -%}
       {%- endfor -%}
@@ -475,6 +494,19 @@
         { "type": "range", "id": "font_size", "label": "Font size", "min": 11, "max": 22, "step": 1, "unit": "px", "default": 14 },
         { "type": "range", "id": "radius", "label": "Corner radius", "min": 0, "max": 30, "step": 1, "unit": "px", "default": 0 },
         { "type": "header", "content": "Spacing" },
+        { "type": "range", "id": "margin_top", "label": "Margin top", "min": 0, "max": 100, "step": 2, "unit": "px", "default": 32 },
+        { "type": "range", "id": "margin_bottom", "label": "Margin bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "default": 0 }
+      ]
+    },
+    {
+      "type": "terms",
+      "name": "Terms & Conditions",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Terms & Conditions" },
+        { "type": "richtext", "id": "content", "label": "Terms" },
+        { "type": "checkbox", "id": "open_by_default", "label": "Open by default", "default": false },
+        { "type": "color", "id": "border_color", "label": "Border", "default": "#d4d4d4" },
         { "type": "range", "id": "margin_top", "label": "Margin top", "min": 0, "max": 100, "step": 2, "unit": "px", "default": 32 },
         { "type": "range", "id": "margin_bottom", "label": "Margin bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "default": 0 }
       ]

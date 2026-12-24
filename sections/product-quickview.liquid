@@ -4,6 +4,7 @@
   assign product_form_class = 'product-form-' | append: section.id
 -%}
 
+{%- comment -%} No size is preselected here: hide express checkout and the per-size stock count until one is chosen. {%- endcomment -%}
 <div
   class="m-product-quickview m-main-product--wrapper m:flex"
   data-color-scheme="m-color-{{ settings.drawer_popup_color_scheme }}"
@@ -11,6 +12,10 @@
   data-section-id="{{ section.id }}"
   style="--column-gap: 30px;"
 >
+  <style>
+    .m-product-quickview--info:has([data-picker-field][data-selected-value='']) :is(.m-product-dynamic-checkout, .main-product__block-inventory_status) { display: none; }
+    .m-product-quickview [data-picker-field][data-selected-value=''] .option-label--selected::before { content: 'Please select'; }
+  </style>
   <product-recently-viewed data-product-id="{{ product.id }}" class="m:hidden"></product-recently-viewed>
   <div class="m-product-quickview--media m:column m:w-full md:m:w-1/2">
     {% render 'product-media',

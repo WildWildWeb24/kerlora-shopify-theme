@@ -10,7 +10,8 @@
     Online Store > Themes > Customize
     > left sidebar, Footer area > "Add section"
     > "Winter break bubble"
-    Adding it to the Footer area puts it on every page.
+    It only ever shows on the homepage. On mobile it stays closed
+    until the customer taps the circle.
     All copy, the circle image, dates and on/off live in that
     section's settings (see {% schema %} at the bottom).
 
@@ -31,6 +32,12 @@
   elsif request.design_mode and section.settings.preview_in_editor
     assign render_bubble = true
   endif
+
+  # ---- Homepage only ----
+  # Product pages carry the message as a "Dispatch" line instead.
+  unless request.page_type == 'index'
+    assign render_bubble = false
+  endunless
 -%}
 
 {%- if render_bubble -%}
@@ -129,8 +136,13 @@
     #kb-break-{{ section.id }}{bottom:12px}
     #kb-break-{{ section.id }}.kb-break--left{left:12px}
     #kb-break-{{ section.id }}.kb-break--right{right:12px}
-    #kb-break-{{ section.id }} .kb-break__badge{width:50px;height:50px}
-    #kb-break-{{ section.id }} .kb-break__bubble{bottom:64px}
+    #kb-break-{{ section.id }} .kb-break__badge{width:36px;height:36px}
+    /* Small circle, comfortable 48px tap area */
+    #kb-break-{{ section.id }} .kb-break__badge:before{content:"";position:absolute;inset:-6px;border-radius:50%}
+    #kb-break-{{ section.id }} .kb-break__count{top:-5px;right:-5px;min-width:16px;height:16px;font-size:9px;line-height:12px}
+    #kb-break-{{ section.id }}.kb-break--left .kb-break__bubble:after{left:12px}
+    #kb-break-{{ section.id }}.kb-break--right .kb-break__bubble:after{right:12px}
+    #kb-break-{{ section.id }} .kb-break__bubble{bottom:50px}
   }
   @media (prefers-reduced-motion:reduce){
     #kb-break-{{ section.id }} .kb-break__bubble{transition:none}
@@ -183,6 +195,9 @@
 
     // In the editor: always open so copy changes are visible straight away
     if (inEditor) { open(); return; }
+
+    // Mobile: never opens by itself, only when the circle is tapped
+    if (window.matchMedia('(max-width: 749px)').matches) return;
 
     var dismissed = false;
     try { dismissed = sessionStorage.getItem(KEY) === '1'; } catch (e) {}

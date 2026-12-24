@@ -52,7 +52,8 @@
   data-section-id="{{ section.id }}"
   data-update-url="{{ update_browser_history }}"
   data-product-url="{{ product.url }}"
-  data-disable-selected-variant-default="{{ section.settings.disable_selected_variant_default }}"
+  data-disable-selected-variant-default="{% if require_choice %}true{% else %}{{ section.settings.disable_selected_variant_default }}{% endif %}"
+  {% if require_choice %}data-require-choice="true"{% endif %}
   data-show-featured-media="{{ show_featured_media }}"
   data-has-only-default-variant="{{ product.has_only_default_variant }}"
 >

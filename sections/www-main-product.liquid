@@ -3,6 +3,17 @@
   assign product_form_id = 'WWWProductForm-' | append: section.id
   assign media_count = product.media.size
 
+  # A size must be chosen by the customer when there is more than one to pick from.
+  assign needs_size_choice = false
+  if product.available
+    for option in product.options_with_values
+      assign size_option_check = option.name | downcase
+      if size_option_check contains 'size' and option.values.size > 1
+        assign needs_size_choice = true
+      endif
+    endfor
+  endif
+
   assign breadcrumb_collection = collection
   if breadcrumb_collection == blank and product.collections.size > 0
     assign breadcrumb_collection = product.collections.first
@@ -461,6 +472,10 @@
   {% assign is_size_option = true %}
 {% endif %}
 
+{% if is_size_option and needs_size_choice %}
+  {% assign selected_value = '' %}
+{% endif %}
+
                       <fieldset
                         class="www-product__option{% if is_size_option %} www-product__option--size{% endif %}"
                         data-option-index="{{ option_index }}"
@@ -469,7 +484,7 @@
                         <div class="www-product__option-heading">
                           <legend class="www-product__option-label" style="font-size: {{ block.settings.label_size }}px;">
                             {{ option.name }}:
-                            <span data-selected-option="{{ option_index }}">{{ selected_value }}</span>
+                            <span data-selected-option="{{ option_index }}">{% if is_size_option and needs_size_choice %}{{ block.settings.size_placeholder | default: 'Select a size' }}{% else %}{{ selected_value }}{% endif %}</span>
                           </legend>
 
                           {% if option_name_downcase contains 'size' and block.settings.size_guide_page != blank %}
@@ -610,11 +625,13 @@
                     name="add"
                     class="www-product__add-button"
                     data-add-to-cart
+                    data-add-text="{{ block.settings.add_to_cart_text | escape }}"
+                    data-select-size-text="{{ block.settings.select_size_text | default: 'Select a size' | escape }}"
                     style="--atc-height: {{ block.settings.height }}px; --atc-size: {{ block.settings.font_size }}px; --atc-radius: {{ block.settings.radius }}px; --atc-bg: {{ block.settings.background }}; --atc-text: {{ block.settings.text_color }};"
-                    {% unless current_variant.available %}disabled{% endunless %}
+                    {% unless current_variant.available or needs_size_choice %}disabled{% endunless %}
                   >
                     <span data-add-to-cart-text>
-                      {% if current_variant.available %}{{ block.settings.add_to_cart_text }}{% else %}{{ block.settings.sold_out_text }}{% endif %}
+                      {% if needs_size_choice %}{{ block.settings.select_size_text | default: 'Select a size' }}{% elsif current_variant.available %}{{ block.settings.add_to_cart_text }}{% else %}{{ block.settings.sold_out_text }}{% endif %}
                     </span>
                     <span class="www-product__button-loader" hidden aria-hidden="true"></span>
                   </button>
@@ -643,7 +660,9 @@
 
               {% when 'dynamic_checkout' %}
                 <div
-                  class="www-product__block www-product__dynamic-checkout"
+                  class="www-product__block www-product__dynamic-checkout{% if needs_size_choice %} is-awaiting-size{% endif %}"
+                  data-express-checkout
+                  {% if needs_size_choice %}inert{% endif %}
                   style="--block-mt: {{ block.settings.margin_top }}px; --block-mb: {{ block.settings.margin_bottom }}px;"
                   {{ block.shopify_attributes }}
                 >
@@ -673,9 +692,22 @@
                 <div class="www-product__block www-product__delivery-shipping" style="--block-mt: {{ block.settings.margin_top }}px; --block-mb: {{ block.settings.margin_bottom }}px; --confidence-font-size: {{ block.settings.font_size }}px; --confidence-icon-size: {{ block.settings.icon_size }}px; --confidence-row-gap: {{ block.settings.row_gap }}px; --confidence-border: {{ block.settings.border_color }};" {{ block.shopify_attributes }}>
                   {% if block.settings.show_top_divider %}<div class="www-product__confidence-divider" aria-hidden="true"></div>{% endif %}
                   <div class="www-product__confidence-rows">
+                    {% liquid
+                      assign show_dispatch_notice = false
+                      assign dispatch_until = block.settings.dispatch_until | strip
+                      if block.settings.show_dispatch_notice and block.settings.dispatch_message != blank
+                        assign store_today = 'now' | date: '%Y-%m-%d'
+                        if dispatch_until == blank or store_today <= dispatch_until
+                          assign show_dispatch_notice = true
+                        endif
+                      endif
+                    %}
+                    {% if show_dispatch_notice %}
+                      <div class="www-product__confidence-row" data-dispatch-notice data-until="{{ dispatch_until | escape }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v11H3zM14 9h4l3 3v5h-7z"></path><circle cx="7" cy="18" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg><div><strong>{{ block.settings.dispatch_heading }}</strong><span>{{ block.settings.dispatch_message }}</span></div></div>
+                    {% endif %}
                     {% if localization.country.iso_code == 'GB' %}
                       {% if block.settings.show_delivery_estimate %}
-                        <div class="www-product__confidence-row" data-uk-delivery data-min-days="{{ block.settings.delivery_min_days }}" data-max-days="{{ block.settings.delivery_max_days }}" data-business-days="{{ block.settings.business_days }}" data-date-locale="en-GB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v11H3zM14 9h4l3 3v5h-7z"></path><circle cx="7" cy="18" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg><div><strong>{{ block.settings.delivery_heading }}</strong><span data-delivery-range>{{ block.settings.delivery_loading_text }}</span></div></div>
+                        <div class="www-product__confidence-row" {% if show_dispatch_notice %}hidden{% endif %} data-uk-delivery data-min-days="{{ block.settings.delivery_min_days }}" data-max-days="{{ block.settings.delivery_max_days }}" data-business-days="{{ block.settings.business_days }}" data-date-locale="en-GB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v11H3zM14 9h4l3 3v5h-7z"></path><circle cx="7" cy="18" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg><div><strong>{{ block.settings.delivery_heading }}</strong><span data-delivery-range>{{ block.settings.delivery_loading_text }}</span></div></div>
                       {% endif %}
                     {% else %}
                       {% if block.settings.show_international %}
@@ -753,10 +785,12 @@
         data-mobile-add
         data-mobile-add-text="{{ section.settings.mobile_add_text | escape }}"
         data-mobile-select-size-text="{{ section.settings.mobile_select_size_text | escape }}"
-        {% unless current_variant.available %}disabled{% endunless %}
+        {% unless current_variant.available or needs_size_choice %}disabled{% endunless %}
       >
-        {% if current_variant.available %}
+        {% if needs_size_choice %}
           {{ section.settings.mobile_select_size_text }}
+        {% elsif current_variant.available %}
+          {{ section.settings.mobile_add_text }}
         {% else %}
           {{ section.settings.mobile_sold_out_text }}
         {% endif %}
@@ -1208,6 +1242,8 @@
     left: 0;
   }
   #www-product-{{ section.id }} .www-product__error { margin-bottom: 10px; color: #b00020; font-size: 13px; }
+  /* Express checkout stays out of reach until a size is chosen */
+  #www-product-{{ section.id }} .www-product__dynamic-checkout.is-awaiting-size { height: 0; margin-top: 0; margin-bottom: 0; overflow: hidden; visibility: hidden; }
   #www-product-{{ section.id }} .www-product__selection-message { margin: 0 0 12px; color: #b00020; font-size: 13px; line-height: 1.4; }
   #www-product-{{ section.id }} .www-product__option--size.needs-selection { padding: 12px; border: 1px solid #b00020; animation: www-size-attention .35s ease 2; }
   @keyframes www-size-attention {
@@ -1248,6 +1284,7 @@
   #www-product-{{ section.id }} .www-product__confidence-divider { height: 1px; margin-bottom: 18px; background: var(--confidence-border, var(--www-border)); }
   #www-product-{{ section.id }} .www-product__confidence-rows { display: grid; gap: var(--confidence-row-gap, 14px); }
   #www-product-{{ section.id }} .www-product__confidence-row { display: flex; align-items: flex-start; gap: 11px; font-size: var(--confidence-font-size, 13px); line-height: 1.45; }
+  #www-product-{{ section.id }} .www-product__confidence-row[hidden] { display: none; }
   #www-product-{{ section.id }} .www-product__confidence-row > svg { width: var(--confidence-icon-size, 22px); height: var(--confidence-icon-size, 22px); flex: 0 0 var(--confidence-icon-size, 22px); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   #www-product-{{ section.id }} .www-product__confidence-row div { display: flex; min-width: 0; flex-wrap: wrap; gap: 4px; }
   #www-product-{{ section.id }} .www-product__confidence-row strong { font-weight: 600; }
@@ -1404,7 +1441,11 @@
     const sizeSelectionMessage = section.querySelector('[data-size-selection-message]');
     const mobileAddText = mobileAddButton?.dataset.mobileAddText || '{{ section.settings.mobile_add_text | escape }}';
     const mobileSelectSizeText = mobileAddButton?.dataset.mobileSelectSizeText || '{{ section.settings.mobile_select_size_text | escape }}';
-    let sizeWasSelected = !sizeFieldset;
+    const needsSizeChoice = {{ needs_size_choice | json }};
+    let sizeWasSelected = !needsSizeChoice;
+    const expressCheckout = section.querySelector('[data-express-checkout]');
+    const sizeLabel = sizeFieldset?.querySelector('[data-selected-option]');
+    const sizePlaceholder = needsSizeChoice && sizeLabel ? sizeLabel.textContent.trim() : '';
 
     const sizeOptionRows = Array.from(
   section.querySelectorAll('[data-size-options]')
@@ -1434,7 +1475,7 @@ function updateSizeRows() {
     function findVariant() { return variants.find((variant) => variant.options.every((option, index) => option === selectedOptions[index])); }
     function optionAvailable(optionIndex, optionValue) {
       const proposed = [...selectedOptions]; proposed[optionIndex] = optionValue;
-      return variants.some((variant) => variant.available && variant.options.every((option, index) => option === proposed[index]));
+      return variants.some((variant) => variant.available && variant.options.every((option, index) => proposed[index] === undefined || option === proposed[index]));
     }
     function updateOptionAvailability() {
       optionButtons.forEach((button) => {
@@ -1444,16 +1485,20 @@ function updateSizeRows() {
     }
     function updateSelectedStyles() {
       optionButtons.forEach((button) => button.classList.toggle('is-selected', selectedOptions[Number(button.dataset.optionIndex)] === button.dataset.optionValue));
-      section.querySelectorAll('[data-selected-option]').forEach((label) => { label.textContent = selectedOptions[Number(label.dataset.selectedOption)] || ''; });
+      section.querySelectorAll('[data-selected-option]').forEach((label) => { label.textContent = selectedOptions[Number(label.dataset.selectedOption)] || (label === sizeLabel ? sizePlaceholder : ''); });
     }
     function updateVariant(variant) {
+      if (!variant && !sizeWasSelected) return;
       if (!variant) {
         if (variantInput) variantInput.value = '';
         if (addButton) addButton.disabled = true;
         if (mobileAddButton) mobileAddButton.disabled = true;
         return;
       }
-      if (variantInput) variantInput.value = variant.id;
+      if (variantInput) {
+        variantInput.value = variant.id;
+        variantInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
       priceElements.forEach((el) => { el.textContent = formatMoney(variant.price); });
       if (mobilePriceElement) mobilePriceElement.textContent = formatMoney(variant.price);
       comparePriceElements.forEach((el) => {
@@ -1475,6 +1520,11 @@ function updateSizeRows() {
       if (sizeSelectionMessage) sizeSelectionMessage.hidden = true;
       if (sizeFieldset) sizeFieldset.classList.remove('needs-selection');
       if (mobileAddButton && !mobileAddButton.disabled) mobileAddButton.textContent = mobileAddText;
+      if (addButtonText && addButton && !addButton.disabled) addButtonText.textContent = addButton.dataset.addText;
+      if (expressCheckout) {
+        expressCheckout.classList.remove('is-awaiting-size');
+        expressCheckout.removeAttribute('inert');
+      }
     }
 
     function promptForSizeSelection() {
@@ -1768,6 +1818,14 @@ updateVariant(findVariant());
     function formatDeliveryDate(date, locale) {
       return new Intl.DateTimeFormat(locale || 'en-GB', { day: '2-digit', month: 'short' }).format(date);
     }
+
+    // Pages can be cached, so re-check the last day (UK time) before swapping back to the estimate.
+    const ukToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    section.querySelectorAll('[data-dispatch-notice]').forEach((notice) => {
+      if (!notice.dataset.until || ukToday <= notice.dataset.until) return;
+      notice.hidden = true;
+      section.querySelectorAll('[data-uk-delivery]').forEach((estimate) => { estimate.hidden = false; });
+    });
 
     section.querySelectorAll('[data-uk-delivery]').forEach((deliveryElement) => {
       const minDays = Number(deliveryElement.dataset.minDays || 2);
@@ -2071,6 +2129,7 @@ updateVariant(findVariant());
       "settings": [
         { "type": "page", "id": "size_guide_page", "label": "Size guide page" },
         { "type": "text", "id": "size_guide_label", "label": "Size guide label", "default": "Size guide" },
+        { "type": "text", "id": "size_placeholder", "label": "Size label before a size is chosen", "default": "Select a size" },
         { "type": "text", "id": "size_selection_message", "label": "Size selection message", "default": "Please select a size." },
         { "type": "range", "id": "label_size", "label": "Label size", "min": 11, "max": 22, "step": 1, "unit": "px", "default": 14 },
         { "type": "range", "id": "button_font_size", "label": "Button font size", "min": 11, "max": 20, "step": 1, "unit": "px", "default": 13 },
@@ -2153,6 +2212,7 @@ updateVariant(findVariant());
       "limit": 1,
       "settings": [
         { "type": "text", "id": "add_to_cart_text", "label": "Button text", "default": "Add to cart" },
+        { "type": "text", "id": "select_size_text", "label": "Button text before a size is chosen", "default": "Select a size" },
         { "type": "text", "id": "sold_out_text", "label": "Sold-out text", "default": "Sold out" },
         { "type": "range", "id": "height", "label": "Button height", "min": 40, "max": 72, "step": 2, "unit": "px", "default": 48 },
         { "type": "range", "id": "font_size", "label": "Font size", "min": 11, "max": 22, "step": 1, "unit": "px", "default": 14 },
@@ -2250,6 +2310,10 @@ updateVariant(findVariant());
         { "type": "text", "id": "international_link_label", "label": "Policy link label", "default": "View Shipping Policy" },
         { "type": "page", "id": "shipping_policy_page", "label": "Shipping policy page" },
         { "type": "header", "content": "Free shipping" },
+        { "type": "checkbox", "id": "show_dispatch_notice", "label": "Show dispatch notice", "info": "Replaces the delivery estimate until the last day below.", "default": false },
+        { "type": "text", "id": "dispatch_heading", "label": "Dispatch heading", "default": "Dispatch:" },
+        { "type": "textarea", "id": "dispatch_message", "label": "Dispatch message" },
+        { "type": "text", "id": "dispatch_until", "label": "Show dispatch notice until (last day)", "info": "Format YYYY-MM-DD. The delivery estimate returns the next day." },
         { "type": "checkbox", "id": "show_free_shipping", "label": "Show free shipping message", "default": true },
         { "type": "text", "id": "free_shipping_heading", "label": "Free shipping heading", "default": "Free Shipping:" },
         { "type": "text", "id": "free_shipping_text", "label": "Default message", "default": "On all UK orders above £80" },
